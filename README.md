@@ -12,16 +12,21 @@ tests/      Unit and integration tests
 docs/       Shared rules, evidence (screenshots, test results), notes
 ```
 
-## Who does what
-Each member picks ONE part. Write your name in the last column.
+## Task division
+| Member | Task / Part | Scope of Work | Quality Attribute |
+|---|---|---|---|
+| Member 1 | Login & Security | Login, authentication, role-based access (Child, Teacher, Admin) and access permissions. | Security |
+| Member 2 | Child Interface & UI/UX | Children's homepage, large buttons, simple navigation, audio/visual feedback and child-friendly design. | Usability / Accessibility |
+| Member 3 | Learning Activities | Interactive exercises for literacy, numeracy, cognitive, communication, daily living and social skills, answer checking and reward points. | Modularity / Extensibility |
+| Member 4 | Teacher & Admin Dashboard | Manage students, user accounts, learning content, activity assignments, difficulty levels, sensory settings, student progress and reports. | Maintainability |
+| Member 5 | Offline Functionality & Performance | Local storage, offline data saving, caching, data synchronisation and system performance optimisation. | Reliability / Performance |
 
-| No. | Part | Scope of work | Quality attribute to demonstrate | Member |
-|---|---|---|---|---|
-| 1 | Login & Security | Login, authentication and role-based access (Child, Teacher, Admin) | Security | |
-| 2 | Child Interface & UI/UX | Children's homepage, large buttons, simple navigation, audio/visual feedback | Usability / Accessibility | |
-| 3 | Learning Activities | Interactive exercises, literacy, numeracy, answer checking, reward points | Modularity / Extensibility | |
-| 4 | Teacher & Admin Dashboard | Manage students, user accounts, learning content, progress and reports | Maintainability (plus tests) | |
-| 5 | Offline Functionality & Performance | Local storage, offline data saving, synchronisation, system performance | Reliability / Performance | |
+
+### Where parts overlap (talk to each other!)
+- **Sensory settings:** Member 4 builds the teacher controls, Member 2 makes the child interface obey them.
+- **Performance (<100 ms feedback):** Member 5 measures and optimises, Member 2's interface is what is measured.
+- **Reward points:** Member 3 calculates them, Member 4 shows them in reports, Member 5 syncs them when offline.
+- **Activities:** Member 3 should build 2-3 working categories first, in a structure that makes adding the rest easy.
 
 ## Team rules
 1. Never work directly on `main`. Create your own branch, e.g. `security-yourname`.
