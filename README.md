@@ -9,7 +9,7 @@ frontend/   Presentation layer (child, teacher, admin interfaces, activities, of
 backend/    Application layer (API routes, middleware, modules, repositories)
 database/   Data layer (seed data, migrations)
 tests/      Unit and integration tests
-docs/       Shared rules, evidence (screenshots, test results), notes
+docs/       Evidence (screenshots, test results), notes
 ```
 
 ## Task division
