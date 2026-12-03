@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPDK Learn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="child.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong>🧩 PPDK Learn</strong>
+    <div class="toolbar">
+      <button id="soundBtn" class="btn" type="button" aria-pressed="true">🔊 Sound on</button>
+      <button id="calmBtn" class="btn" type="button" aria-pressed="false">🌙 Calm mode</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="hero">
+        <div>
+          <h1>Hello, Aina! 👋</h1>
+          <p>Choose a picture and let's play together.</p>
+          <strong><span id="points">0</span> points · <span id="stars">0</span> stars</strong>
+        </div>
+        <div class="hero-art" aria-hidden="true">🐻</div>
+      </div>
+      <h2 id="progressLabel">0 of 6 activities completed</h2>
+      <progress id="progress" max="6" value="0" aria-labelledby="progressLabel"></progress>
+      <div id="menu" class="grid"></div>
+    </section>
+
+    <section id="activity" class="panel" hidden>
+      <button id="homeBtn" class="btn" type="button">← All activities</button>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="picture" class="picture" aria-hidden="true"></div>
+      <button id="listenBtn" class="btn" type="button">🔊 Hear question</button>
+      <button id="hintBtn" class="btn" type="button">👀 Show hint</button>
+      <p id="hint" hidden></p>
+      <div id="choices" class="choices"></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="child.js"></script>
+</body>
+</html>
