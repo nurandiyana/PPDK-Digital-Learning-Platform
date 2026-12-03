@@ -12,7 +12,8 @@ button:focus-visible { outline: 4px solid var(--primary); outline-offset: 3px; }
 main { max-width: 1000px; margin: 0 auto; padding: 24px; }
 .hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 32px; border-radius: 28px; background: linear-gradient(115deg, #e4f2ff, #e9f8ef 60%, #fff8df); }
 .hero h1 { margin: 0; }
-.hero-art { font-size: 90px; }
+.logo { height: 80px; width: auto; }
+.hero-art { width: 200px; height: 200px; object-fit: contain; background: #fff; border-radius: 28px; }
 
 progress { width: 100%; height: 18px; accent-color: #75caa2; }
 
