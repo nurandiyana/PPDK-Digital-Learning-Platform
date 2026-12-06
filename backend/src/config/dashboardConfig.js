@@ -45,6 +45,29 @@ const dashboardConfig = {
     passwordMinLength: 8,                     // shortest password allowed
     passwordMaxLength: 128,                   // longest password allowed (stops huge inputs slowing the hashing)
   },
+
+  // Learning content managed by the admin (Admin Interface: "Manage Activity Content").
+  content: {
+    // The activity categories from the Assignment 1 report (same names as Member 3's activity folders).
+    categories: ['literacy', 'numeracy', 'cognitive', 'communication', 'daily-living', 'social'],
+    // The kinds of content. Images and audio point to a file; templates hold activity settings as JSON.
+    // SVG is left out on purpose: an SVG file can contain scripts.
+    types: {
+      image:    { needsFile: true, extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] },   // pictures
+      audio:    { needsFile: true, extensions: ['mp3', 'wav', 'ogg', 'm4a'] },            // sounds and spoken instructions
+      template: { needsFile: false },                                                      // activity settings (JSON)
+    },
+    // Which status changes are allowed: a status -> the statuses it can change to.
+    statusChanges: {
+      draft:     ['published', 'retired'],   // a draft can be published, or retired without ever being used
+      published: ['retired'],                // published content can be retired (taken out of use)
+      retired:   ['published'],              // retired content can be published again
+    },
+    titleMaxLength: 100,          // longest title allowed
+    descriptionMaxLength: 500,    // longest description allowed
+    urlMaxLength: 500,            // longest file link allowed
+    templateMaxChars: 20000,      // biggest template allowed, measured as JSON text
+  },
 };
 
 // Make the settings available to other files.
