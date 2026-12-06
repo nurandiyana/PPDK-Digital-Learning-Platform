@@ -14,7 +14,7 @@ All evidence files are in this `docs/` folder. Section 7 explains how to reprodu
 
 | Assignment 1 use case | Actor | API (backend) | Page (frontend) |
 |---|---|---|---|
-| Manage Student Profiles | Teacher | `GET/POST /api/students`, `GET/PUT /api/students/:id` | Teacher Dashboard → Students → *Profile & activities* |
+| Manage Student Profiles | Teacher | `GET/POST /api/students`, `GET/PUT /api/students/:id` | Teacher Dashboard → *Students* list, *Add student* page, and each student's *Profile & activities* tab |
 | Assign Activities and Levels | Teacher | `PUT /api/students/:id` (`difficultyLevel`, `assignedActivities`) | same tab |
 | Manage Sensory Settings | Teacher | `GET/PUT /api/students/:id/sensory` (the child interface reads the GET) | *Sensory settings* tab |
 | Track Student Progress | Teacher | `GET /api/progress/:studentId` | *Progress* tab |
@@ -35,6 +35,10 @@ frontend/src/shared/ui.js, dashboard.css   shared page helpers and styles
 ```
 
 Modules: `students` (263 lines), `progress` (177), `report` (310), `users` (283), `content` (286), `settings` (42). Every line is commented.
+
+`evidence-dashboard-15-folder-structure.png` shows every Member 4 file with the layer it belongs to.
+
+The Teacher Dashboard has a separate address for each page: `#/students` (list with search and class filter), `#/students/new` (add a student), `#/students/<id>/profile|sensory|progress` (one student) and `#/reports`. Each page can be bookmarked, and the browser's Back button works.
 
 ---
 
@@ -81,6 +85,14 @@ These decisions put Assignment 1's Table 9.0 decision, *"Three-layer architectur
 
 Both violations were caught, and the files were then restored. Anyone who breaks the architecture in future will see the test fail.
 
+The check was repeated for the screenshot `evidence-dashboard-13-architecture-test-catches-broken-rule.png`. It shows three steps:
+
+1. A realistic shortcut was added: `studentsService.js` loads the in-memory store directly instead of having it passed in.
+2. The test failed with `studentsService.js must not load a repository` (6 passed, 1 failed).
+3. After the shortcut was undone, all 7 tests passed again.
+
+Node's internal stack-trace lines were removed from the screenshot to keep it readable. Nothing else was removed.
+
 ---
 
 ## 4. Evidence B: measured change scenario
@@ -108,9 +120,10 @@ Both violations were caught, and the files were then restored. Anyone who breaks
 | Saved and checked by the server | Danial saved as *Challenge*. The server returned `"colourTheme":"dark"`. |
 | Tests after the change | 67 / 67 pass |
 
-Screenshots taken from the running app with the changed config:
+Screenshots:
 
-- `evidence-dashboard-08-change-new-difficulty-level.png`: Danial set to *Challenge* and saved. The student list shows "Morning · Challenge".
+- `evidence-dashboard-12-config-change-diff.png`: the real `git diff` of the change (1 file, 2 lines), and the full test run with the change in place (67 / 67 pass).
+- `evidence-dashboard-08-change-new-difficulty-level.png`: taken from the running app with the changed config. Danial is set to *Challenge* and saved, and the line under his name shows "Morning · Challenge".
 - `evidence-dashboard-09-change-new-colour-theme.png`: Danial's colour theme set to *Dark* and saved.
 
 **A finding while doing this:** the first run after the change had **2 failing tests**. Both had today's config values written into them: one expected exactly `easy, medium, hard`, and one assumed `dark` could never be valid. Those tests would have punished exactly the kind of change the design is meant to allow. They were fixed to read from the config, or to use a test-only value that can never be in the config. After the fix, all 67 tests pass with both the original and the changed config. The change was then undone, because the scenario was only a demonstration.
@@ -130,7 +143,7 @@ Screenshots taken from the running app with the changed config:
 
 ## 5. Evidence C: automated tests
 
-Full output: `evidence-dashboard-test-results.txt` (run with `node --test --test-reporter=spec tests/*.test.js`).
+Full output: `evidence-dashboard-test-results.txt` (run with `node --test --test-reporter=spec tests/*.test.js`). The same run is shown in the screenshot `evidence-dashboard-14-all-tests-pass.png`.
 
 **67 tests, 67 passed, 0 failed.**
 
@@ -152,14 +165,21 @@ Taken from the running app (`node backend/src/dev/dashboardDemo.js`) in Microsof
 
 | File | Shows |
 |---|---|
-| `evidence-dashboard-01-student-profile.png` | Student profile with difficulty level and assigned activities. A repeated activity id was removed when saving. |
-| `evidence-dashboard-02-sensory-settings.png` | Sensory settings form (built from the config) saved |
-| `evidence-dashboard-03-progress.png` | Progress: totals, assigned activities not started, per-activity table, latest results |
-| `evidence-dashboard-04-class-report.png` | Class report with class totals and CSV download |
+| `evidence-dashboard-10-student-list.png` | Students page: the student list filtered by class group (Morning), with links to each student's profile and progress |
+| `evidence-dashboard-11-add-student.png` | Add student page with the form filled in (the difficulty dropdown comes from the config) |
+| `evidence-dashboard-01-student-profile.png` | A student's page, *Profile & activities* tab: difficulty level and assigned activities. A repeated activity id was removed when saving. |
+| `evidence-dashboard-02-sensory-settings.png` | *Sensory settings* tab: the form (built from the config) saved |
+| `evidence-dashboard-03-progress.png` | *Progress* tab: totals, assigned activities not started, per-activity table, latest results, CSV download |
+| `evidence-dashboard-04-class-report.png` | Class reports page with class totals and CSV download. The student added in screenshot 11 (Farah) appears. |
 | `evidence-dashboard-05-admin-users.png` | User accounts with roles, active status and password reset |
 | `evidence-dashboard-06-last-admin-refused.png` | The server refuses to deactivate the last active admin, and the page shows why |
 | `evidence-dashboard-07-admin-content.png` | Content library with draft, published and retired items and the allowed Publish/Retire buttons |
-| `evidence-dashboard-08-…`, `09-…` | The change scenario (section 4) |
+| `evidence-dashboard-08-…`, `09-…`, `12-…` | The change scenario (section 4) |
+| `evidence-dashboard-13-…` | The architecture test catching a broken layering rule (section 3) |
+| `evidence-dashboard-14-…` | All 67 tests passing (section 5) |
+| `evidence-dashboard-15-…` | The folder structure, with each file's layer (section 1) |
+
+Screenshots 12–15 show real terminal output, captured and displayed in a terminal-style frame. In screenshot 15, the layer labels on the right were added for the figure.
 
 ---
 
