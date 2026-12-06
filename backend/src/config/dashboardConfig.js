@@ -26,6 +26,11 @@ const dashboardConfig = {
   progress: {
     recentResultsLimit: 10,   // how many of the latest results the progress page shows
   },
+
+  reports: {
+    // Report dates such as "2026-12-01" mean that day in the centre's local time.
+    utcOffsetMinutes: 480,    // Malaysia, UTC+8
+  },
 };
 
 module.exports = dashboardConfig;
