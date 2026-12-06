@@ -4,12 +4,16 @@ const CACHE = 'ppdk-shell-v1';
 // Files to save at install time. Add the other members' pages and scripts here as they appear.
 const PRECACHE = [
   '/',
-  '/test-cache.html',
   '/src/offline/localStore.js',
   '/src/offline/syncQueue.js',
   '/src/offline/network.js',
   '/src/offline/syncManager.js',
   '/src/offline/registerSW.js',
+  '/src/offline/performance.js',
+  '/src/interfaces/child/index.html',
+  '/src/interfaces/child/child.js',
+  '/src/interfaces/child/child.css',
+  '/src/shared/assets/logo.png',
 ];
 
 self.addEventListener('install', (event) => {
