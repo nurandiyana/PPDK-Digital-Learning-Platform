@@ -47,11 +47,20 @@ body {
 /* The navigation buttons. */
 .topbar nav { display: flex; gap: 8px; }
 
-/* A navigation button. */
-.topbar nav button { background: transparent; color: var(--text); border: 1px solid transparent; }
+/* A navigation button or link. */
+.topbar nav button, .topbar nav a {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
 
-/* The navigation button of the section being shown. */
-.topbar nav button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+/* The navigation button or link of the page being shown. */
+.topbar nav button[aria-current="page"], .topbar nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
 /* The main area of the page. */
 main { padding: 24px; max-width: 1200px; margin: 0 auto; }
@@ -69,9 +78,16 @@ h3 { margin: 20px 0 8px; font-size: 1rem; }
   margin-bottom: 18px;
 }
 
-/* Two columns: a narrow list on the left, details on the right (one column on small screens). */
-.split { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
-@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+/* A narrower card, for short forms such as "Add a student". */
+.card.narrow { max-width: 720px; }
+
+/* The "Back to students" link above a student's page. */
+.back-link { display: inline-block; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Links inside tables (e.g. student names). */
+td a:not(.button) { color: var(--accent); font-weight: 600; text-decoration: none; }
+td a:not(.button):hover { text-decoration: underline; }
 
 /* Forms: labels above their inputs, in a grid that wraps. */
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-items: end; }
@@ -120,22 +136,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* A row of buttons. */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 
-/* The student list on the left. */
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+/* A row of buttons inside a table cell, with no space above. */
+.actions.tight { margin-top: 0; }
 
-/* A student in the list. */
-.list button { width: 100%; text-align: left; background: #fff; color: var(--text); border-color: var(--line); }
+/* Smaller buttons inside table cells. */
+td .button { padding: 4px 10px; font-size: 0.9rem; }
 
-/* The student being shown. */
-.list button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
-
-/* The small grey text under a name. */
-.list small { display: block; color: var(--muted); }
-
-/* Tabs inside a card (Profile / Sensory / Progress). */
+/* Tabs inside a card (Profile / Sensory / Progress). Each tab is a link with its own address. */
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.tabs button { background: transparent; color: var(--muted); border: none; border-radius: 0; border-bottom: 3px solid transparent; }
-.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* A row of stat boxes. */
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }

@@ -1,29 +1,42 @@
 // Teacher Dashboard page (Member 4): manage students, assign activities and difficulty,
 // adjust sensory settings, track progress and view or download class reports.
 // The page only shows data and sends changes; every rule is checked by the server.
+//
+// The dashboard has separate pages, chosen by the #/... part of the address:
+//   #/students                    the student list
+//   #/students/new                add a student
+//   #/students/<id>/<tab>         one student's profile (tab = profile, sensory or progress)
+//   #/reports                     class reports
+// Using the address means the browser's Back button works and every page can be bookmarked.
 
 // The function that talks to the server, and the address helpers.
 import { api, apiUrl, queryString } from '../../services/apiClient.js';
 // The shared page helpers.
-import { el, replace, showMessage, withFeedback, formatDate, percent, label, select, table, stat, setupNavigation } from '../../shared/ui.js';
+import { el, replace, showMessage, withFeedback, formatDate, percent, label, select, table, stat } from '../../shared/ui.js';
 
 // The dashboard settings from the server (difficulty levels, sensory settings...).
 let settings;
 // The list of students from the server.
 let students = [];
-// The id of the student being shown on the right (null = none).
-let selectedId = null;
-// Which tab of the student panel is open.
-let panelTab = 'profile';
+// A message to show once on the next page (e.g. "Student added." after adding).
+let flash = '';
 // Whether the class report has been loaded once already.
 let reportLoaded = false;
 
+// The tabs of a student's profile: their name in the address and the text on the button.
+const TABS = [['profile', 'Profile & activities'], ['sensory', 'Sensory settings'], ['progress', 'Progress']];
+
 // Short names for the parts of the page used often.
-const studentList = document.getElementById('student-list');
+const studentTable = document.getElementById('student-table');
+const studentSearch = document.getElementById('student-search');
+const studentClass = document.getElementById('student-class');
 const studentPanel = document.getElementById('student-panel');
 const reportForm = document.getElementById('report-form');
 const reportOutput = document.getElementById('report-output');
 const reportMessage = document.getElementById('report-message');
+
+// The address of a student's profile page, e.g. "#/students/stu-aina/progress".
+const profileLink = (id, tab = 'profile') => `#/students/${encodeURIComponent(id)}/${tab}`;
 
 // Turns a setting name such as "colourTheme" into "Colour theme".
 function settingName(key) {
@@ -33,79 +46,202 @@ function settingName(key) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-// ---------- Students ----------
+// Shows an error message inside a box on the page.
+function showError(box, text) {
+  // A paragraph for the message.
+  const message = el('p');
+  // Red text, read out by screen readers.
+  showMessage(message, text, 'error');
+  // Put it in the box.
+  replace(box, message);
+}
 
-// Loads the students from the server and redraws the list.
+// ---------- Choosing the page from the address ----------
+
+// Reads the #/... part of the address and works out which page to show.
+function readAddress() {
+  // e.g. "#/students/stu-aina/progress" -> ["students", "stu-aina", "progress"].
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  // #/reports -> the reports page.
+  if (parts[0] === 'reports') return { view: 'reports' };
+  // #/students/new -> the add-student page.
+  if (parts[0] === 'students' && parts[1] === 'new') return { view: 'add' };
+  // #/students/<id>/<tab> -> a student's profile (an unknown tab opens the first one).
+  if (parts[0] === 'students' && parts[1]) {
+    // Is the tab in the address one of the three tabs?
+    const known = TABS.some(([id]) => id === parts[2]);
+    // Give back the student and the tab.
+    return { view: 'student', id: parts[1], tab: known ? parts[2] : 'profile' };
+  }
+  // Anything else (including no address) -> the student list.
+  return { view: 'students' };
+}
+
+// Shows one page and hides the others, and highlights its link in the top bar.
+function showView(view) {
+  // Show the section of this page and hide the others.
+  document.querySelectorAll('main > section').forEach((s) => { s.hidden = s.id !== `view-${view}`; });
+  // A student's profile belongs to "Students" in the top bar.
+  const navName = view === 'student' ? 'students' : view;
+  // Mark the matching link as the current page (for screen readers and styling).
+  document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === navName ? 'page' : 'false'));
+  // Start each page at the top.
+  window.scrollTo(0, 0);
+}
+
+// Shows the page that matches the address. Runs when the page opens and whenever the address changes.
+async function route() {
+  // Work out the page from the address.
+  const where = readAddress();
+  // Show it.
+  showView(where.view);
+  // Fill it in.
+  try {
+    // The student list: reload it so it shows the latest changes.
+    if (where.view === 'students') { await loadStudents(); renderStudentTable(); }
+    // The add page: put the cursor in the name box.
+    if (where.view === 'add') document.querySelector('#add-student-form input[name="name"]').focus();
+    // A student's profile: make sure the students are loaded, then draw it.
+    if (where.view === 'student') { if (students.length === 0) await loadStudents(); renderStudentPage(where.id, where.tab); }
+    // The reports page: fill the class dropdown and load the report the first time.
+    if (where.view === 'reports') {
+      // The class dropdown needs the students' class groups.
+      if (students.length === 0) await loadStudents();
+      fillClassGroups(document.getElementById('report-class'), 'All class groups');
+      // Load the report the first time the page is opened.
+      if (!reportLoaded) runReport();
+    }
+  } catch (error) {
+    // Loading failed: say so on the page.
+    showMessage(document.getElementById('page-message'), error.message, 'error');
+  }
+}
+
+// ---------- Page 1: the student list ----------
+
+// Loads the students from the server, sorted by name.
 async function loadStudents() {
   // Ask the server for every student.
   students = await api('GET', '/students');
   // Sort them by name.
   students.sort((a, b) => a.name.localeCompare(b.name));
-  // Redraw the list.
-  renderStudentList();
+  // Keep the class group filter up to date.
+  fillClassGroups(studentClass, 'All class groups');
 }
 
-// Draws the student list on the left.
-function renderStudentList() {
-  // No students yet: show a hint.
-  if (students.length === 0) return replace(studentList, el('li', { class: 'empty' }, 'No students yet. Add one below.'));
-  // One button per student, showing the name, class group and difficulty.
-  replace(studentList, students.map((s) => el('li', {},
-    el('button', { type: 'button', 'aria-current': s.id === selectedId ? 'true' : 'false', onclick: () => selectStudent(s.id) },
-      s.name,
-      el('small', {}, `${s.classGroup || 'No class group'} · ${label(s.difficultyLevel)}`)))));
+// Draws the student table, using the search box and class group filter.
+function renderStudentTable() {
+  // The search text in lowercase, so "aina" finds "Aina".
+  const search = studentSearch.value.trim().toLowerCase();
+  // The chosen class group ("" = all).
+  const group = studentClass.value;
+  // Keep the students that match both filters.
+  const shown = students.filter((s) => s.name.toLowerCase().includes(search) && (group === '' || s.classGroup === group));
+  // Draw the table.
+  replace(studentTable, table([
+    // The name links to the student's profile page.
+    { header: 'Name', cell: (s) => el('a', { href: profileLink(s.id) }, s.name) },
+    { header: 'Class group', cell: (s) => s.classGroup || '-' },
+    { header: 'Difficulty', cell: (s) => label(s.difficultyLevel) },
+    { header: 'Assigned activities', cell: (s) => s.assignedActivities.length },
+    // Quick links to the two most used tabs.
+    { header: '', cell: (s) => el('div', { class: 'actions tight' },
+      el('a', { class: 'button secondary', href: profileLink(s.id) }, 'Open profile'),
+      el('a', { class: 'button secondary', href: profileLink(s.id, 'progress') }, 'Progress')) },
+  ], shown, students.length ? 'No students match the search.' : 'No students yet. Use "Add student" to add one.'));
 }
 
-// Shows one student on the right.
-function selectStudent(id) {
-  // Remember which student is chosen.
-  selectedId = id;
-  // Redraw the list so the chosen student is highlighted.
-  renderStudentList();
-  // Draw the student's panel.
-  renderPanel();
+// Fills a class group dropdown with the groups the students are in, keeping the current choice.
+function fillClassGroups(dropdown, allText) {
+  // Keep the current choice.
+  const current = dropdown.value;
+  // The different class groups, sorted, without empty ones.
+  const groups = [...new Set(students.map((s) => s.classGroup).filter(Boolean))].sort();
+  // "All ..." first, then one option per group.
+  replace(dropdown,
+    el('option', { value: '' }, allText),
+    groups.map((g) => el('option', { value: g, selected: g === current }, g)));
 }
 
-// Draws the chosen student's panel: name, tabs, and the open tab.
-function renderPanel() {
-  // Find the chosen student.
-  const student = students.find((s) => s.id === selectedId);
-  // None chosen: show a hint.
-  if (!student) return replace(studentPanel, el('p', { class: 'empty' }, 'Choose a student from the list.'));
-  // The three tabs: their id and the text on the button.
-  const tabs = [['profile', 'Profile & activities'], ['sensory', 'Sensory settings'], ['progress', 'Progress']];
-  // The box where the open tab is drawn.
+// ---------- Page 2: add a student ----------
+
+// Sets up the add-student form.
+function setupAddStudent() {
+  // The form and its message line.
+  const form = document.getElementById('add-student-form');
+  const message = document.getElementById('add-student-message');
+  // Put the difficulty dropdown (built from the config) into the form.
+  replace(document.getElementById('add-difficulty'), select(settings.difficultyLevels, settings.student.defaultDifficultyLevel, { name: 'difficultyLevel' }));
+  // When the form is sent...
+  form.addEventListener('submit', (event) => {
+    // ...stop the browser reloading the page...
+    event.preventDefault();
+    // ...read the form...
+    const data = new FormData(form);
+    // ...and add the student, showing the error if it fails.
+    withFeedback(message, async () => {
+      // Send the new student to the server.
+      const added = await api('POST', '/students', {
+        name: data.get('name'),
+        classGroup: data.get('classGroup'),
+        difficultyLevel: data.get('difficultyLevel'),
+      });
+      // Clear the form and any old message for next time.
+      form.reset();
+      message.textContent = '';
+      // Reload the students so the new one is included.
+      await loadStudents();
+      // Say "added" on the next page, then open the new student's profile.
+      flash = `${added.name} was added. You can now assign activities and adjust sensory settings.`;
+      location.hash = profileLink(added.id);
+    });
+  });
+}
+
+// ---------- Page 3: one student's profile ----------
+
+// Draws a student's page: back link, name, tabs, and the chosen tab.
+function renderStudentPage(id, tab) {
+  // Find the student.
+  const student = students.find((s) => s.id === id);
+  // The link back to the list.
+  const back = el('a', { href: '#/students', class: 'back-link' }, '← Back to students');
+  // Not found (e.g. an old bookmark): say so.
+  if (!student) return replace(studentPanel, back, el('p', { class: 'empty' }, 'This student could not be found.'));
+  // A message from the previous page, shown once (e.g. after adding the student).
+  const note = el('p', { class: 'message' });
+  if (flash) { showMessage(note, flash, 'ok'); flash = ''; }
+  // The box where the chosen tab is drawn.
   const body = el('div', { role: 'tabpanel' });
-  // Draw the header, the tab buttons and the box.
+  // Draw the page.
   replace(studentPanel,
+    back,
     el('h2', {}, student.name),
-    el('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, text]) =>
-      // Clicking a tab remembers it and redraws the panel.
-      el('button', { type: 'button', role: 'tab', 'aria-selected': id === panelTab ? 'true' : 'false', onclick: () => { panelTab = id; renderPanel(); } }, text))),
+    el('p', { class: 'hint' }, `${student.classGroup || 'No class group'} · ${label(student.difficultyLevel)}`),
+    note,
+    // The tabs are links, so each tab has its own address.
+    el('div', { class: 'tabs', role: 'tablist' }, TABS.map(([tabId, text]) =>
+      el('a', { href: profileLink(student.id, tabId), role: 'tab', 'aria-selected': tabId === tab ? 'true' : 'false' }, text))),
     body);
-  // Draw the open tab inside the box.
-  if (panelTab === 'profile') renderProfile(student, body);
-  if (panelTab === 'sensory') renderSensory(student, body);
-  if (panelTab === 'progress') renderProgress(student, body);
+  // Draw the chosen tab inside the box.
+  if (tab === 'profile') renderProfile(student, body);
+  if (tab === 'sensory') renderSensory(student, body);
+  if (tab === 'progress') renderProgress(student, body);
 }
 
-// Saves a changed student into the list and redraws the list.
+// Saves a changed student into the list.
 function updateStudentInList(updated) {
   // Replace the old copy with the new one.
   students = students.map((s) => (s.id === updated.id ? updated : s));
-  // Redraw the list (the name or class group may have changed).
-  renderStudentList();
 }
 
 // Tab 1: name, class group, difficulty level and assigned activities.
 function renderProfile(student, box) {
   // Where "Saved" or errors are shown.
   const message = el('p', { class: 'message' });
-  // The activity ids, one per line, for the text box.
-  const activitiesText = student.assignedActivities.join('\n');
-  // The text box for assigned activities (filled with the current ones).
+  // The text box for assigned activities, one id per line.
   const activitiesBox = el('textarea', { name: 'assignedActivities', rows: 5, 'aria-describedby': 'activities-hint' });
-  activitiesBox.value = activitiesText;
+  activitiesBox.value = student.assignedActivities.join('\n');
   // The form.
   const form = el('form', {},
     el('div', { class: 'form-grid' },
@@ -135,6 +271,9 @@ function renderProfile(student, box) {
       });
       // Keep the saved copy in the list.
       updateStudentInList(updated);
+      // Update the name and the line under it, in case they changed.
+      studentPanel.querySelector('h2').textContent = updated.name;
+      studentPanel.querySelector('h2 + .hint').textContent = `${updated.classGroup || 'No class group'} · ${label(updated.difficultyLevel)}`;
       // Show the activity list as the server saved it (e.g. with repeats removed).
       activitiesBox.value = updated.assignedActivities.join('\n');
     }, 'Profile saved.');
@@ -249,58 +388,11 @@ async function renderProgress(student, box) {
         el('a', { class: 'button secondary', href: apiUrl(`/reports/students/${student.id}`, { format: 'csv' }), download: true }, 'Download student report (CSV)')));
   } catch (error) {
     // Loading failed: show why.
-    const message = el('p');
-    showMessage(message, error.message, 'error');
-    replace(box, message);
+    showError(box, error.message);
   }
 }
 
-// The form to add a student.
-function setupAddStudent() {
-  // The form and its message line.
-  const form = document.getElementById('add-student-form');
-  const message = document.getElementById('add-student-message');
-  // Put the difficulty dropdown (built from the config) into the form.
-  replace(document.getElementById('add-difficulty'), select(settings.difficultyLevels, settings.student.defaultDifficultyLevel, { name: 'difficultyLevel' }));
-  // When the form is sent...
-  form.addEventListener('submit', (event) => {
-    // ...stop the browser reloading the page...
-    event.preventDefault();
-    // ...read the form...
-    const data = new FormData(form);
-    // ...and add the student, showing "added" or the error.
-    withFeedback(message, async () => {
-      // Send the new student to the server.
-      const added = await api('POST', '/students', {
-        name: data.get('name'),
-        classGroup: data.get('classGroup'),
-        difficultyLevel: data.get('difficultyLevel'),
-      });
-      // Clear the form for the next student.
-      form.reset();
-      // Reload the list and show the new student.
-      await loadStudents();
-      panelTab = 'profile';
-      selectStudent(added.id);
-    }, 'Student added.');
-  });
-}
-
-// ---------- Class reports ----------
-
-// Fills the class group dropdown with the groups the students are in.
-function fillClassGroups() {
-  // The dropdown.
-  const dropdown = document.getElementById('report-class');
-  // Keep the current choice.
-  const current = dropdown.value;
-  // The different class groups, sorted, without empty ones.
-  const groups = [...new Set(students.map((s) => s.classGroup).filter(Boolean))].sort();
-  // "All class groups" first, then one option per group.
-  replace(dropdown,
-    el('option', { value: '' }, 'All class groups'),
-    groups.map((g) => el('option', { value: g, selected: g === current }, g)));
-}
+// ---------- Page 4: class reports ----------
 
 // Loads the class report with the chosen filters and draws it.
 async function runReport() {
@@ -340,9 +432,9 @@ function renderReport(report, params) {
         stat('Activities played', s.results),
         stat('Accuracy', percent(s.accuracy)),
         stat('Points', s.points)),
-      // One row per student.
+      // One row per student; the name links to the student's progress page.
       el('div', { class: 'table-wrap' }, table([
-        { header: 'Student', cell: (r) => r.name },
+        { header: 'Student', cell: (r) => el('a', { href: profileLink(r.studentId, 'progress') }, r.name) },
         { header: 'Class group', cell: (r) => r.classGroup || '-' },
         { header: 'Difficulty', cell: (r) => label(r.difficultyLevel) },
         { header: 'Played', cell: (r) => r.results },
@@ -367,26 +459,20 @@ async function init() {
     settings = await api('GET', '/settings');
     // Set up the add-student form.
     setupAddStudent();
+    // Redraw the student table as the teacher types or picks a class group.
+    studentSearch.addEventListener('input', renderStudentTable);
+    studentClass.addEventListener('change', renderStudentTable);
     // When the report form is sent, load the report instead of reloading the page.
     reportForm.addEventListener('submit', (event) => { event.preventDefault(); runReport(); });
-    // Set up the top navigation; opening the reports section fills the dropdown and loads the report once.
-    const show = setupNavigation((view) => {
-      // Only the reports section needs extra work.
-      if (view !== 'reports') return;
-      // Fill the class group dropdown.
-      fillClassGroups();
-      // Load the report the first time the section is opened.
-      if (!reportLoaded) runReport();
-    });
-    // Load the students.
-    await loadStudents();
-    // Start on the students section.
-    show('students');
+    // Show the right page whenever the address changes (links, Back and Forward buttons).
+    window.addEventListener('hashchange', route);
+    // No address yet: start on the student list.
+    if (!location.hash) history.replaceState(null, '', '#/students');
+    // Show the page for the current address.
+    await route();
   } catch (error) {
     // Something failed (e.g. the server is not running): explain on the page.
-    const message = el('p');
-    showMessage(message, `Could not load the dashboard: ${error.message}`, 'error');
-    replace(studentPanel, message);
+    showMessage(document.getElementById('page-message'), `Could not load the dashboard: ${error.message}`, 'error');
   }
 }
 
