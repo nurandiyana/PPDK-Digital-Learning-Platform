@@ -31,6 +31,15 @@ const dashboardConfig = {
     // Report dates such as "2026-12-01" mean that day in the centre's local time.
     utcOffsetMinutes: 480,    // Malaysia, UTC+8
   },
+
+  // User accounts managed by the admin (Admin Interface).
+  users: {
+    roles: ['child', 'teacher', 'admin'],     // the roles agreed in the shared rules (Member 1 checks them at login)
+    nameMaxLength: 100,                       // longest full name allowed
+    usernamePattern: /^[a-z0-9._-]{3,30}$/,   // 3-30 lowercase letters, digits, dot, underscore or hyphen
+    passwordMinLength: 8,                     // shortest password allowed
+    passwordMaxLength: 128,                   // longest password allowed (stops huge inputs slowing the hashing)
+  },
 };
 
 module.exports = dashboardConfig;
