@@ -1,35 +1,40 @@
 // Settings for the Teacher & Admin Dashboard, kept in one place.
-// To add a new difficulty level or sensory option, change this file only:
-// validation, defaults and the dashboard forms all read from it.
+// To add a new difficulty level, sensory option, role and so on, change this file only:
+// the validation, defaults and reports all read their rules from here.
 
+// All the dashboard settings in one object.
 const dashboardConfig = {
+  // The difficulty levels a teacher can choose for a student.
   difficultyLevels: ['easy', 'medium', 'hard'],
 
   // Each sensory setting: its type, allowed values and default for a new student.
   // The child interface (Member 2) reads these values to adjust sound, motion and display.
   sensorySettings: {
-    soundOn:     { type: 'boolean', default: true },
-    volume:      { type: 'number', min: 0, max: 1, default: 0.6 },
-    animations:  { type: 'choice', options: ['full', 'reduced', 'none'], default: 'reduced' },
-    fontSize:    { type: 'choice', options: ['normal', 'large', 'extra-large'], default: 'large' },
-    colourTheme: { type: 'choice', options: ['default', 'calm', 'high-contrast'], default: 'calm' },
+    soundOn:     { type: 'boolean', default: true },                                                  // sound on or off
+    volume:      { type: 'number', min: 0, max: 1, default: 0.6 },                                     // 0 = silent, 1 = loudest
+    animations:  { type: 'choice', options: ['full', 'reduced', 'none'], default: 'reduced' },         // how much movement on screen
+    fontSize:    { type: 'choice', options: ['normal', 'large', 'extra-large'], default: 'large' },    // text size
+    colourTheme: { type: 'choice', options: ['default', 'calm', 'high-contrast'], default: 'calm' },   // screen colours
   },
 
+  // Rules for student profiles.
   student: {
-    nameMaxLength: 100,
-    classGroupMaxLength: 50,
-    defaultDifficultyLevel: 'easy',   // must be one of difficultyLevels
-    maxAssignedActivities: 50,
-    activityIdMaxLength: 64,
+    nameMaxLength: 100,               // longest student name allowed
+    classGroupMaxLength: 50,          // longest class group name allowed (e.g. "Morning")
+    defaultDifficultyLevel: 'easy',   // level for a new student; must be one of difficultyLevels
+    maxAssignedActivities: 50,        // most activities one student can be assigned
+    activityIdMaxLength: 64,          // longest activity id allowed
   },
 
+  // Settings for the Progress Tracker.
   progress: {
     recentResultsLimit: 10,   // how many of the latest results the progress page shows
   },
 
+  // Settings for the Report Generator.
   reports: {
     // Report dates such as "2026-12-01" mean that day in the centre's local time.
-    utcOffsetMinutes: 480,    // Malaysia, UTC+8
+    utcOffsetMinutes: 480,    // Malaysia, UTC+8 (8 hours x 60 minutes)
   },
 
   // User accounts managed by the admin (Admin Interface).
@@ -42,4 +47,5 @@ const dashboardConfig = {
   },
 };
 
+// Make the settings available to other files.
 module.exports = dashboardConfig;
