@@ -108,23 +108,31 @@ test('when an activity catalogue is plugged in, unknown activities are rejected'
 });
 
 test('adding a difficulty level only needs a change in the config', () => {
-  // Copy the config and add one level.
+  // A level name that is never in the real config, so this test works whatever the config holds.
+  const newLevel = 'test-only-level';
+  // Copy the config and add the level.
   const extended = JSON.parse(JSON.stringify(dashboardConfig));
-  extended.difficultyLevels.push('challenge');
+  extended.difficultyLevels.push(newLevel);
+  // A service with the normal config refuses it.
+  const normal = createStudentsService(createMemoryStudentRepo());
+  const { data: first } = normal.addStudent({ name: 'Aina' });
+  assert.equal(normal.updateStudent(first.id, { difficultyLevel: newLevel }).status, 400);
   // The same service code, with the new config.
   const service = createStudentsService(createMemoryStudentRepo(), extended);
   // Add a student.
   const { data: student } = service.addStudent({ name: 'Aina' });
   // The new level is accepted.
-  assert.equal(service.updateStudent(student.id, { difficultyLevel: 'challenge' }).ok, true);
+  assert.equal(service.updateStudent(student.id, { difficultyLevel: newLevel }).ok, true);
 });
 
 test('adding a sensory option only needs a change in the config', () => {
-  // Copy the config and add one colour theme.
+  // A theme name that is never in the real config, so this test works whatever the config holds.
+  const newTheme = 'test-only-theme';
+  // Copy the config and add the theme.
   const extended = JSON.parse(JSON.stringify(dashboardConfig));
-  extended.sensorySettings.colourTheme.options.push('dark');
-  // With the normal config, "dark" is refused.
-  assert.equal(validateSensory({ colourTheme: 'dark' }).length, 1);
+  extended.sensorySettings.colourTheme.options.push(newTheme);
+  // With the normal config, the theme is refused.
+  assert.equal(validateSensory({ colourTheme: newTheme }).length, 1);
   // With the new config, the same code accepts it.
-  assert.deepEqual(validateSensory({ colourTheme: 'dark' }, extended), []);
+  assert.deepEqual(validateSensory({ colourTheme: newTheme }, extended), []);
 });

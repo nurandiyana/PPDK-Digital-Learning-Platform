@@ -41,8 +41,8 @@ test('the settings route sends the config the pages build their forms from', asy
   const settings = await (await call('/api/settings')).json();
   // They match the config.
   assert.deepEqual(settings, JSON.parse(JSON.stringify(publicSettings(dashboardConfig))));
-  // The difficulty levels the teacher's dropdown will show.
-  assert.deepEqual(settings.difficultyLevels, ['easy', 'medium', 'hard']);
+  // The difficulty levels the teacher's dropdown will show are the ones in the config.
+  assert.deepEqual(settings.difficultyLevels, dashboardConfig.difficultyLevels);
 });
 
 test('all five modules work together on the sample data', async (t) => {
