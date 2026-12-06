@@ -1,4 +1,5 @@
-// Business rules for managing students and their sensory settings.
+// Business rules for managing students, their assigned activities and difficulty level,
+// and their sensory settings.
 // No Express and no database code here: the service only talks to the repository it is given,
 // so it can be tested on its own and reused if the routes or the database change.
 const crypto = require('node:crypto');
@@ -33,9 +34,9 @@ function validateSensory(changes, config = defaultConfig) {
 
 // Checks the student fields a teacher can enter. `partial` allows updates with only some fields.
 function validateStudent(input, config = defaultConfig, partial = false) {
-  if (!input || typeof input !== 'object') return ['student details must be an object'];
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return ['student details must be an object'];
   const errors = [];
-  const { nameMaxLength, classGroupMaxLength } = config.student;
+  const { nameMaxLength, classGroupMaxLength, maxAssignedActivities, activityIdMaxLength } = config.student;
   if (!partial || input.name !== undefined) {
     if (typeof input.name !== 'string' || input.name.trim().length === 0 || input.name.length > nameMaxLength) {
       errors.push(`name is required (at most ${nameMaxLength} characters)`);
@@ -44,11 +45,34 @@ function validateStudent(input, config = defaultConfig, partial = false) {
   if (input.classGroup !== undefined && (typeof input.classGroup !== 'string' || input.classGroup.length > classGroupMaxLength)) {
     errors.push(`classGroup must be text (at most ${classGroupMaxLength} characters)`);
   }
+  // Difficulty levels come from the config, so adding a level needs no change here.
+  if (input.difficultyLevel !== undefined && !config.difficultyLevels.includes(input.difficultyLevel)) {
+    errors.push(`difficultyLevel must be one of: ${config.difficultyLevels.join(', ')}`);
+  }
+  if (input.assignedActivities !== undefined) {
+    const list = input.assignedActivities;
+    const validId = (id) => typeof id === 'string' && id.trim().length > 0 && id.length <= activityIdMaxLength;
+    if (!Array.isArray(list) || list.length > maxAssignedActivities || !list.every(validId)) {
+      errors.push(`assignedActivities must be a list of at most ${maxAssignedActivities} activity ids`);
+    }
+  }
   return errors;
 }
 
+// Removes repeated activity ids (e.g. a teacher assigning the same activity twice), keeping the order.
+const uniqueIds = (ids) => [...new Set(ids.map((id) => id.trim()))];
+
 // repo = { list(), get(id), save(student) }
-function createStudentsService(repo, config = defaultConfig) {
+// activities (optional) = { exists(id) } from the Learning Activity module (Member 3).
+// When given, assigning an activity id that does not exist is rejected; until then any id is accepted.
+function createStudentsService(repo, config = defaultConfig, { activities } = {}) {
+  // Returns an error message for unknown activity ids, or null if all are known (or no catalogue is plugged in).
+  function unknownActivities(ids) {
+    if (!activities || !ids) return null;
+    const unknown = ids.filter((id) => !activities.exists(id));
+    return unknown.length ? `unknown activity: ${unknown.join(', ')}` : null;
+  }
+
   return {
     listStudents() {
       return ok(repo.list());
@@ -62,10 +86,15 @@ function createStudentsService(repo, config = defaultConfig) {
     addStudent(input) {
       const errors = validateStudent(input, config);
       if (errors.length) return fail(400, errors.join('; '));
+      const assigned = input.assignedActivities ? uniqueIds(input.assignedActivities) : [];
+      const unknown = unknownActivities(assigned);
+      if (unknown) return fail(400, unknown);
       const student = {
         id: crypto.randomUUID(),
         name: input.name.trim(),
         classGroup: input.classGroup || '',
+        difficultyLevel: input.difficultyLevel || config.student.defaultDifficultyLevel,
+        assignedActivities: assigned,
         sensory: defaultSensory(config),
         createdAt: Date.now(),
       };
@@ -80,6 +109,13 @@ function createStudentsService(repo, config = defaultConfig) {
       const updated = { ...student };
       if (input.name !== undefined) updated.name = input.name.trim();
       if (input.classGroup !== undefined) updated.classGroup = input.classGroup;
+      if (input.difficultyLevel !== undefined) updated.difficultyLevel = input.difficultyLevel;
+      if (input.assignedActivities !== undefined) {
+        const assigned = uniqueIds(input.assignedActivities);
+        const unknown = unknownActivities(assigned);
+        if (unknown) return fail(400, unknown);
+        updated.assignedActivities = assigned;
+      }
       return ok(repo.save(updated));
     },
 

@@ -18,6 +18,9 @@ const dashboardConfig = {
   student: {
     nameMaxLength: 100,
     classGroupMaxLength: 50,
+    defaultDifficultyLevel: 'easy',   // must be one of difficultyLevels
+    maxAssignedActivities: 50,
+    activityIdMaxLength: 64,
   },
 };
 

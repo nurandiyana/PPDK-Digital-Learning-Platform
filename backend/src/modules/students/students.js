@@ -10,8 +10,10 @@ function send(res, result, successStatus = 200) {
 }
 
 // repo = { list(), get(id), save(student) }  -> plugged into the real database later.
-function createStudentsRouter(repo, config) {
-  const service = createStudentsService(repo, config);
+// options.activities = { exists(id) }       -> plugged into Member 3's activity registry later.
+// Difficulty level and assigned activities are edited through POST / and PUT /:id.
+function createStudentsRouter(repo, config, options) {
+  const service = createStudentsService(repo, config, options);
   const router = express.Router();
 
   router.get('/', (req, res) => send(res, service.listStudents()));

@@ -38,6 +38,20 @@ test('teacher can add, list and edit a student', async () => {
   s.close();
 });
 
+test('teacher can assign activities and a difficulty level to a student', async () => {
+  const s = await start();
+  const { body: student } = await s.call('POST', '', { name: 'Aiman' });
+  assert.equal(student.difficultyLevel, 'easy');
+  const updated = await s.call('PUT', `/${student.id}`, { difficultyLevel: 'hard', assignedActivities: ['literacy-letters'] });
+  assert.equal(updated.status, 200);
+  const read = await s.call('GET', `/${student.id}`);
+  assert.equal(read.body.difficultyLevel, 'hard');
+  assert.deepEqual(read.body.assignedActivities, ['literacy-letters']);
+  const bad = await s.call('PUT', `/${student.id}`, { difficultyLevel: 'expert' });
+  assert.equal(bad.status, 400);
+  s.close();
+});
+
 test('teacher can update sensory settings and the child interface can read them', async () => {
   const s = await start();
   const { body: student } = await s.call('POST', '', { name: 'Mei Ling' });

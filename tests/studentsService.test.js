@@ -28,6 +28,54 @@ test('sensory values outside the config rules are rejected', () => {
   assert.equal(validateSensory({ unknownSetting: true }).length, 1);
 });
 
+test('a new student starts at the default difficulty with no assigned activities', () => {
+  const service = createStudentsService(createMemoryStudentRepo());
+  const res = service.addStudent({ name: 'Aina' });
+  assert.equal(res.data.difficultyLevel, dashboardConfig.student.defaultDifficultyLevel);
+  assert.deepEqual(res.data.assignedActivities, []);
+});
+
+test('teacher can set difficulty and assign activities; repeated ids are kept once', () => {
+  const service = createStudentsService(createMemoryStudentRepo());
+  const { data: student } = service.addStudent({ name: 'Aina' });
+  const res = service.updateStudent(student.id, {
+    difficultyLevel: 'medium',
+    assignedActivities: ['numeracy-counting', 'literacy-letters', 'numeracy-counting'],
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.difficultyLevel, 'medium');
+  assert.deepEqual(res.data.assignedActivities, ['numeracy-counting', 'literacy-letters']);
+  assert.equal(res.data.name, 'Aina'); // fields not sent are unchanged
+});
+
+test('invalid difficulty or activity list is rejected', () => {
+  const service = createStudentsService(createMemoryStudentRepo());
+  const { data: student } = service.addStudent({ name: 'Aina' });
+  assert.equal(service.updateStudent(student.id, { difficultyLevel: 'expert' }).status, 400);
+  assert.equal(service.updateStudent(student.id, { assignedActivities: 'numeracy-counting' }).status, 400);
+  assert.equal(service.updateStudent(student.id, { assignedActivities: [''] }).status, 400);
+  assert.equal(service.addStudent([]).status, 400);
+});
+
+test('when an activity catalogue is plugged in, unknown activities are rejected', () => {
+  // Stand-in for Member 3's activity registry: the service only needs exists(id).
+  const activities = { exists: (id) => ['numeracy-counting', 'literacy-letters'].includes(id) };
+  const service = createStudentsService(createMemoryStudentRepo(), dashboardConfig, { activities });
+  const { data: student } = service.addStudent({ name: 'Aina', assignedActivities: ['literacy-letters'] });
+  assert.deepEqual(student.assignedActivities, ['literacy-letters']);
+  const res = service.updateStudent(student.id, { assignedActivities: ['literacy-letters', 'made-up'] });
+  assert.equal(res.status, 400);
+  assert.match(res.error, /made-up/);
+});
+
+test('adding a difficulty level only needs a change in the config', () => {
+  const extended = JSON.parse(JSON.stringify(dashboardConfig));
+  extended.difficultyLevels.push('challenge');
+  const service = createStudentsService(createMemoryStudentRepo(), extended);
+  const { data: student } = service.addStudent({ name: 'Aina' });
+  assert.equal(service.updateStudent(student.id, { difficultyLevel: 'challenge' }).ok, true);
+});
+
 test('adding a sensory option only needs a change in the config', () => {
   // Same service code, new config with one extra choice: the new value is accepted.
   const extended = JSON.parse(JSON.stringify(dashboardConfig));
