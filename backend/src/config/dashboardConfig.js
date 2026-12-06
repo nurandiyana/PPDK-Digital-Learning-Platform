@@ -22,6 +22,10 @@ const dashboardConfig = {
     maxAssignedActivities: 50,
     activityIdMaxLength: 64,
   },
+
+  progress: {
+    recentResultsLimit: 10,   // how many of the latest results the progress page shows
+  },
 };
 
 module.exports = dashboardConfig;
