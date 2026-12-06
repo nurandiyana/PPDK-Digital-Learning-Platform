@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Text encoding and mobile-friendly sizing. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The title shown on the browser tab. -->
+  <title>PPDK Learn - Admin Interface</title>
+  <!-- An empty tab icon, so the browser does not ask the server for favicon.ico (which does not exist). -->
+  <link rel="icon" href="data:,">
+  <!-- The shared staff page styles. -->
+  <link rel="stylesheet" href="../../shared/dashboard.css">
+</head>
+<body>
+  <!-- Top bar: page title and the two main sections. -->
+  <header class="topbar">
+    <h1>PPDK Learn · Admin Interface</h1>
+    <nav aria-label="Main">
+      <button type="button" data-view="users">User accounts</button>
+      <button type="button" data-view="content">Learning content</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Section 1: user accounts. -->
+    <section id="view-users">
+      <div class="card">
+        <h2>Add an account</h2>
+        <!-- The form to add an account; the dropdowns are filled in by admin.js. -->
+        <form id="add-user-form" class="form-grid">
+          <label>Full name <input name="name" required maxlength="100"></label>
+          <label>Username <input name="username" required pattern="[A-Za-z0-9._\-]{3,30}" title="3-30 letters, numbers, dot, underscore or hyphen" autocomplete="off"></label>
+          <label>Password <input name="password" type="password" required autocomplete="new-password" id="add-password"></label>
+          <label>Role <span id="add-role"></span></label>
+          <!-- Only shown for child accounts: which student profile the account belongs to. -->
+          <label id="add-student-label" hidden>Student <select name="studentId" id="add-student"></select></label>
+          <button type="submit">Add account</button>
+        </form>
+        <!-- Messages such as "Account added" or errors. -->
+        <p id="add-user-message" class="message"></p>
+      </div>
+      <div class="card">
+        <h2>Accounts</h2>
+        <!-- Show only one role. -->
+        <div class="form-grid"><label>Show <select id="role-filter"></select></label></div>
+        <!-- Messages from changes in the table. -->
+        <p id="users-message" class="message"></p>
+        <!-- The account table (filled in by admin.js). -->
+        <div id="users-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: learning content (hidden until its button is clicked). -->
+    <section id="view-content" hidden>
+      <div class="card">
+        <!-- The heading changes to "Edit content" when editing. -->
+        <h2 id="content-form-title">Add content</h2>
+        <!-- The form to add or edit content; the dropdowns are filled in by admin.js. -->
+        <form id="content-form">
+          <div class="form-grid">
+            <label>Title <input name="title" required maxlength="100"></label>
+            <label>Type <span id="content-type"></span></label>
+            <label>Category <span id="content-category"></span></label>
+            <label>Description <input name="description" maxlength="500"></label>
+            <!-- For images and audio: the file link. -->
+            <label id="content-url-label">File link <input name="url" placeholder="/media/apple.png" maxlength="500"></label>
+          </div>
+          <!-- For templates: the activity settings as JSON. -->
+          <label id="content-data-label" hidden>Template settings (JSON) <textarea name="data" placeholder='{ "question": "How many apples?", "answer": 3 }'></textarea></label>
+          <p id="content-hint" class="hint"></p>
+          <div class="actions">
+            <button type="submit" id="content-submit">Add content</button>
+            <button type="button" class="secondary" id="content-cancel" hidden>Cancel editing</button>
+            <p id="content-message" class="message"></p>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Content library</h2>
+        <!-- Filters for the content list (filled in by admin.js). -->
+        <div class="form-grid" id="content-filters"></div>
+        <!-- Messages from Publish/Retire buttons. -->
+        <p id="library-message" class="message"></p>
+        <!-- The content table (filled in by admin.js). -->
+        <div id="content-table" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- The pop-up box for resetting a password. -->
+  <dialog id="password-dialog">
+    <form id="password-form" method="dialog">
+      <h2 id="password-title">Reset password</h2>
+      <label>New password <input name="password" type="password" required autocomplete="new-password" id="reset-password"></label>
+      <p id="password-message" class="message"></p>
+      <div class="actions">
+        <button type="submit" value="save">Save password</button>
+        <button type="button" class="secondary" id="password-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The page code (a module, so it can import the shared helpers). -->
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
