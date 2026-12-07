@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="child.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img src="../../shared/assets/logo-mark.png" alt="">
+        <img src="../../shared/assets/logo-mark.png" alt="" onerror="this.onerror=null;this.src='../../shared/assets/logo.png'">
         <span>PPDK Learn</span>
       </div>
       <div class="toolbar">
@@ -23,26 +23,33 @@
           <span class="ico" id="soundIcon" data-icon="volume"></span><span id="soundLabel">Sound on</span>
         </button>
         <button id="calmBtn" class="tool" type="button" aria-pressed="false">
-          <span class="ico" data-icon="moon"></span><span>Calm mode</span>
+          <span class="ico" data-icon="moon"></span><span data-i18n="calm">Calm mode</span>
         </button>
         <button id="settingsBtn" class="tool" type="button" aria-expanded="false" aria-controls="settingsPanel">
-          <span class="ico" data-icon="sliders"></span><span>Settings</span>
+          <span class="ico" data-icon="sliders"></span><span data-i18n="settings">Settings</span>
         </button>
       </div>
 
       <div id="settingsPanel" class="settings" hidden>
-        <h2>My settings</h2>
-        <label class="field">Voice volume
-          <input id="volume" type="range" min="0" max="1" step="0.1" value="1">
-        </label>
-        <label class="field">Text size
-          <select id="textSize">
-            <option value="20px">Normal</option>
-            <option value="24px">Big</option>
-            <option value="28px">Very big</option>
+        <h2 data-i18n="mySettings">My settings</h2>
+        <label class="field"><span data-i18n="language">Language</span>
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="ms">Bahasa Melayu</option>
           </select>
         </label>
-        <label class="check"><input id="contrast" type="checkbox"> High contrast</label>
+        <label class="field"><span data-i18n="volume">Voice volume</span>
+          <input id="volume" type="range" min="0" max="1" step="0.1" value="1">
+        </label>
+        <label class="field"><span data-i18n="textSize">Text size</span>
+          <select id="textSize">
+            <option value="20px" data-i18n="sizeNormal">Normal</option>
+            <option value="24px" data-i18n="sizeBig">Big</option>
+            <option value="28px" data-i18n="sizeVeryBig">Very big</option>
+          </select>
+        </label>
+        <label class="check"><input id="contrast" type="checkbox"><span data-i18n="contrast">High contrast</span></label>
+        <button id="resetBtn" class="linkbtn" type="button" data-i18n="reset">Reset my progress</button>
       </div>
     </div>
   </header>
@@ -51,9 +58,9 @@
     <section id="home" aria-labelledby="greeting">
       <div class="hero">
         <div>
-          <p class="eyebrow">Today's learning</p>
+          <p class="eyebrow" data-i18n="eyebrow">Today's learning</p>
           <h1 id="greeting"><span id="greetWord">Hello</span>, <span id="childName">friend</span>!</h1>
-          <p class="lead">Choose an activity and let's play together.</p>
+          <p class="lead" data-i18n="lead">Choose an activity and let's play together.</p>
           <ul class="stats">
             <li><span class="ico star" data-icon="star"></span><strong id="stars">0</strong> <span id="starsWord">stars</span></li>
             <li><span class="ico zap" data-icon="zap"></span><strong id="points">0</strong> <span id="pointsWord">points</span></li>
@@ -67,30 +74,34 @@
       </div>
 
       <div class="section-head">
-        <h2>Choose an activity</h2>
-        <p>Tap a card to start</p>
+        <h2 data-i18n="choose">Choose an activity</h2>
+        <p data-i18n="tap">Tap a card to start</p>
       </div>
       <div id="menu" class="grid"></div>
     </section>
 
     <section id="activity" hidden aria-labelledby="question">
-      <button id="homeBtn" class="back" type="button"><span class="ico" data-icon="arrow-left"></span>All activities</button>
+      <button id="homeBtn" class="back" type="button"><span class="ico" data-icon="arrow-left"></span><span data-i18n="back">All activities</span></button>
       <div class="panel">
-        <span id="activityTag" class="tag"></span>
+        <div class="meta">
+          <span id="activityTag" class="tag"></span>
+          <span id="qCount" class="qcount"></span>
+        </div>
+        <div id="steps" class="steps" aria-hidden="true"></div>
         <h2 id="question" tabindex="-1"></h2>
         <div id="picture" class="picture" aria-hidden="true"></div>
         <div class="actions">
-          <button id="listenBtn" class="tool" type="button"><span class="ico" data-icon="volume"></span>Hear question</button>
+          <button id="listenBtn" class="tool" type="button"><span class="ico" data-icon="volume"></span><span data-i18n="hear">Hear question</span></button>
           <button id="hintBtn" class="tool" type="button" aria-expanded="false"><span class="ico" data-icon="bulb"></span><span id="hintLabel">Show hint</span></button>
         </div>
         <p id="hint" class="hint" hidden></p>
         <div id="choices" class="choices"></div>
         <p id="feedback" role="status" aria-live="polite"></p>
-        <button id="nextBtn" class="primary" type="button" hidden>Next activity <span class="ico" data-icon="arrow-right"></span></button>
+        <button id="nextBtn" class="primary" type="button" hidden><span id="nextLabel"></span><span class="ico" data-icon="arrow-right"></span></button>
       </div>
     </section>
 
-    <footer class="foot">PPDK Digital Learning Platform · Prototype</footer>
+    <footer class="foot" data-i18n="footer">PPDK Digital Learning Platform · Prototype</footer>
   </main>
 
   <div id="celebrate" aria-hidden="true" hidden><span class="ico" data-icon="star"></span></div>
