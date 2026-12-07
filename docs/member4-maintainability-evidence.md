@@ -199,8 +199,8 @@ For the change scenario: add `'challenge'` to `difficultyLevels` and `'dark'` to
 
 ## 8. Known limitations and integration points
 
-- **Login and role-based access** are provided by Member 1 through `authenticate`/`authorize` middleware and protected route mounting in the demo.
-- **Passwords** are hashed with the shared scrypt hasher (`passwordHasher.js`); the service keeps the hasher injectable for tests and future storage changes.
+- **Login and role-based access** belong to Member 1 and are not added yet, so the dashboard routes are open in the demo. They are ready for Member 1's `authenticate`/`authorize` middleware to be placed in front of them.
+- **Passwords** are hashed with a placeholder (`passwordHasher.js`, scrypt) until Member 1's hasher is plugged in (decision D2).
 - **Storage is in memory.** A database repository only needs the same small interfaces (`list/get/save`, plus `listByStudent` for results).
 - **Activity ids** are free text until Member 3's activity registry is plugged in (decision D2). **Activity results** are read from the shared result store that Members 3 and 5 write to.
 - **Content** stores file links. Uploading the files themselves is not part of this prototype.

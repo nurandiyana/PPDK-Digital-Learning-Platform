@@ -6,7 +6,7 @@
 const crypto = require('node:crypto');
 // The dashboard settings (roles, username rules, password length...).
 const defaultConfig = require('../../config/dashboardConfig');
-// Password hasher, replaceable for tests or storage changes.
+// The placeholder password hasher, used unless Member 1's hasher is passed in.
 const defaultHasher = require('./passwordHasher');
 
 // Every service function returns { ok: true, data } when it worked...

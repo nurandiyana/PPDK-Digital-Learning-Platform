@@ -1,6 +1,6 @@
 // The one place where the pages talk to the server (the "apiClient" in the Assignment 1 design).
-// Every request goes through api(), so changing session handling or server address only needs
-// a change in this file.
+// Every request goes through api(), so adding the login token later (Member 1) or changing
+// the server address only needs a change in this file.
 
 // The start of every API address on the server.
 const API_BASE = '/api';
@@ -8,19 +8,10 @@ const API_BASE = '/api';
 // Sends a request to the server and gives back the reply.
 // method = 'GET', 'POST' or 'PUT'; path = e.g. '/students'; body = data to send (optional).
 // Throws an Error with the server's message if the request failed, so pages can show it.
-export async function login(username, password) {
-  return api('POST', '/auth/login', { username, password });
-}
-
-export async function logout() {
-  await api('POST', '/auth/logout');
-}
-
 export async function api(method, path, body) {
   // Send the request.
   const res = await fetch(API_BASE + path, {
     method,                                                                // which kind of request
-    credentials: 'same-origin',                                            // send the HttpOnly login cookie
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, // say we are sending JSON
     body: body === undefined ? undefined : JSON.stringify(body),          // the data as JSON text
   });

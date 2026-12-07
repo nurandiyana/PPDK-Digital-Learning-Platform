@@ -1,7 +1,6 @@
 // Sync Manager (client side): sends results saved on the device to the server when we are online.
 import { getPending, markSynced } from './syncQueue.js';
 import { isOnline, onStatusChange } from './network.js';
-import { api } from '../services/apiClient.js';
 
 let syncing = false; // prevents two syncs running at the same time
 const doneListeners = new Set();
@@ -20,12 +19,17 @@ export async function syncNow() {
     const pending = await getPending();
     if (pending.length === 0) return { accepted: [], rejected: [] };
 
-    let data;
-    try {
-      data = await api('POST', '/sync', { results: pending });
-    } catch {
-      return null; // unauthenticated or server problem: keep everything, try again later
-    }
+    const response = await fetch('/api/sync', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // TODO: add the Authorization token here once Member 1's login is ready
+      },
+      body: JSON.stringify({ results: pending }),
+    });
+    if (!response.ok) return null; // server problem: keep everything, try again later
+
+    const data = await response.json();
     await markSynced(data.accepted);
     if (data.rejected.length) console.warn('Server rejected invalid results:', data.rejected);
     doneListeners.forEach((fn) => fn(data));

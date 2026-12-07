@@ -10,15 +10,9 @@
 // Using the address means the browser's Back button works and every page can be bookmarked.
 
 // The function that talks to the server, and the address helpers.
-import { api, apiUrl, queryString, logout } from '../../services/apiClient.js';
+import { api, apiUrl, queryString } from '../../services/apiClient.js';
 // The shared page helpers.
 import { el, replace, showMessage, withFeedback, formatDate, percent, label, select, table, stat } from '../../shared/ui.js';
-
-// End the current session and return to login.
-document.getElementById('logout').addEventListener('click', async () => {
-  await logout();
-  location.href = '/src/interfaces/login/';
-});
 
 // The dashboard settings from the server (difficulty levels, sensory settings...).
 let settings;
