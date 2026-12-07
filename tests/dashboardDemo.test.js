@@ -28,30 +28,10 @@ async function start(t) {
   t.after(() => { server.closeAllConnections?.(); server.close(); });
   // The server's address.
   const base = `http://localhost:${server.address().port}`;
-  // Log in as the seeded teacher so protected dashboard routes are tested as a real user.
-  const login = await fetch(base + '/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'siti', password: passwords.siti }),
-  });
-  const cookie = login.headers.get('set-cookie').split(';')[0];
-  const adminLogin = await fetch(base + '/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'admin', password: passwords.admin }),
-  });
-  const adminCookie = adminLogin.headers.get('set-cookie').split(';')[0];
   // Sends a request and gives back the raw response.
-  const call = (path, options = {}) => fetch(base + path, {
-    ...options,
-    headers: { Cookie: cookie, ...(options.headers || {}) },
-  });
-  const adminCall = (path, options = {}) => fetch(base + path, {
-    ...options,
-    headers: { Cookie: adminCookie, ...(options.headers || {}) },
-  });
-  // Give the test helpers and passwords back.
-  return { base, call, adminCall, passwords };
+  const call = (path, options) => fetch(base + path, options);
+  // Give the test the request helper and the passwords.
+  return { call, passwords };
 }
 
 test('the settings route sends the config the pages build their forms from', async (t) => {
@@ -67,7 +47,7 @@ test('the settings route sends the config the pages build their forms from', asy
 
 test('all five modules work together on the sample data', async (t) => {
   // Start the server.
-  const { call, adminCall } = await start(t);
+  const { call } = await start(t);
   // Four sample students.
   assert.equal((await (await call('/api/students')).json()).length, 4);
   // Aina's progress comes from the shared result store: 10 + 10 + 10 + 5 points.
@@ -79,23 +59,12 @@ test('all five modules work together on the sample data', async (t) => {
   // Arjun has not played yet.
   assert.equal(report.students.find((r) => r.name === 'Arjun').results, 0);
   // The accounts never include password hashes.
-  const users = await (await adminCall('/api/users')).json();
+  const users = await (await call('/api/users')).json();
   assert.equal(users.length, 4);
   assert.ok(users.every((u) => u.passwordHash === undefined));
   // Only two content items are published.
-  const published = await (await adminCall('/api/content?status=published')).json();
+  const published = await (await call('/api/content?status=published')).json();
   assert.equal(published.length, 2);
-});
-
-test('protected routes reject anonymous and wrong-role requests', async (t) => {
-  const { base, call, adminCall } = await start(t);
-  const anonymous = await fetch(base + '/api/users');
-  assert.equal(anonymous.status, 401);
-  const teacherUsers = await call('/api/users');
-  assert.equal(teacherUsers.status, 403);
-  const teacherContent = await call('/api/content');
-  assert.equal(teacherContent.status, 403);
-  assert.equal((await adminCall('/api/content?status=published')).status, 200);
 });
 
 test('sample accounts get random passwords that are not in the code', async (t) => {
@@ -122,8 +91,8 @@ test('the teacher and admin pages and their scripts are served', async (t) => {
   // The shared script is served as JavaScript, so the browser will run it as a module.
   const ui = await call('/src/shared/ui.js');
   assert.match(ui.headers.get('content-type'), /javascript/);
-  // The home page opens the login page before dashboard access.
-  assert.match(await (await call('/')).text(), /PPDK Learn - Login/);
+  // The home page links to both dashboards.
+  assert.match(await (await call('/')).text(), /interfaces\/admin/);
 });
 
 test('unknown API addresses and broken JSON get a JSON error', async (t) => {
