@@ -13,7 +13,8 @@ function isValid(r) {
 }
 
 // repo = { exists(id), save(result) }  -> plugged into the real database later.
-function createSyncRouter(repo) {
+// options.studentRepo = { get(id) } -> checks result ownership and student existence.
+function createSyncRouter(repo, { studentRepo } = {}) {
   const router = express.Router();
   router.post('/', (req, res) => {
     const results = req.body && req.body.results;
@@ -24,6 +25,8 @@ function createSyncRouter(repo) {
     const rejected = [];
     for (const r of results) {
       if (!isValid(r)) { rejected.push(r && r.id ? r.id : null); continue; }
+      if (req.user?.role === 'child' && r.studentId !== req.user.studentId) { rejected.push(r.id); continue; }
+      if (studentRepo && !studentRepo.get(r.studentId)) { rejected.push(r.id); continue; }
       // Idempotent: if we already stored this id (e.g. the first response was lost), do not store it again.
       if (!repo.exists(r.id)) repo.save({ ...r, synced: true, receivedAt: Date.now() });
       accepted.push(r.id);

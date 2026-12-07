@@ -3,9 +3,15 @@
 // The page only shows data and sends changes; every rule is checked by the server.
 
 // The function that talks to the server, and the address helper.
-import { api, queryString } from '../../services/apiClient.js';
+import { api, queryString, logout } from '../../services/apiClient.js';
 // The shared page helpers.
 import { el, replace, showMessage, withFeedback, formatDate, label, select, table, setupNavigation } from '../../shared/ui.js';
+
+// End the current session and return to login.
+document.getElementById('logout').addEventListener('click', async () => {
+  await logout();
+  location.href = '/src/interfaces/login/';
+});
 
 // The dashboard settings from the server (roles, content types, categories...).
 let settings;

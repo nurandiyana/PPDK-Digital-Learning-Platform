@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPDK Learn - Login</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../shared/dashboard.css">
+</head>
+<body>
+  <main class="card narrow">
+    <h1>PPDK Learn</h1>
+    <p>Sign in to continue.</p>
+    <form id="login-form" class="form-grid">
+      <label>Username <input name="username" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-message" class="message" role="alert"></p>
+  </main>
+  <script type="module" src="login.js"></script>
+</body>
+</html>
