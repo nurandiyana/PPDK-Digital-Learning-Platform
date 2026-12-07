@@ -4,45 +4,97 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PPDK Learn</title>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="child.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+
   <header class="topbar">
-    <img class="logo" src="../../shared/assets/logo.png" alt="PPDK Learn">
-    <div class="toolbar">
-      <button id="soundBtn" class="btn" type="button" aria-pressed="true">🔊 Sound on</button>
-      <button id="calmBtn" class="btn" type="button" aria-pressed="false">🌙 Calm mode</button>
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../../shared/assets/logo-mark.png" alt="">
+        <span>PPDK Learn</span>
+      </div>
+      <div class="toolbar">
+        <button id="soundBtn" class="tool" type="button" aria-pressed="true">
+          <span class="ico" id="soundIcon" data-icon="volume"></span><span id="soundLabel">Sound on</span>
+        </button>
+        <button id="calmBtn" class="tool" type="button" aria-pressed="false">
+          <span class="ico" data-icon="moon"></span><span>Calm mode</span>
+        </button>
+        <button id="settingsBtn" class="tool" type="button" aria-expanded="false" aria-controls="settingsPanel">
+          <span class="ico" data-icon="sliders"></span><span>Settings</span>
+        </button>
+      </div>
+
+      <div id="settingsPanel" class="settings" hidden>
+        <h2>My settings</h2>
+        <label class="field">Voice volume
+          <input id="volume" type="range" min="0" max="1" step="0.1" value="1">
+        </label>
+        <label class="field">Text size
+          <select id="textSize">
+            <option value="20px">Normal</option>
+            <option value="24px">Big</option>
+            <option value="28px">Very big</option>
+          </select>
+        </label>
+        <label class="check"><input id="contrast" type="checkbox"> High contrast</label>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section id="home">
+  <main id="main">
+    <section id="home" aria-labelledby="greeting">
       <div class="hero">
         <div>
-          <h1>Hello, Aina! 👋</h1>
-          <p>Choose a picture and let's play together.</p>
-          <strong><span id="points">0</span> points · <span id="stars">0</span> stars</strong>
+          <p class="eyebrow">Today's learning</p>
+          <h1 id="greeting"><span id="greetWord">Hello</span>, <span id="childName">friend</span>!</h1>
+          <p class="lead">Choose an activity and let's play together.</p>
+          <ul class="stats">
+            <li><span class="ico star" data-icon="star"></span><strong id="stars">0</strong> <span id="starsWord">stars</span></li>
+            <li><span class="ico zap" data-icon="zap"></span><strong id="points">0</strong> <span id="pointsWord">points</span></li>
+          </ul>
+          <div class="progress-wrap">
+            <div class="progress-label"><span id="progressLabel">0 of 6 activities completed</span></div>
+            <progress id="progress" max="6" value="0" aria-labelledby="progressLabel"></progress>
+          </div>
         </div>
-        <img class="hero-art" src="../../shared/assets/logo.png" alt="">
+        <img class="hero-art" src="../../shared/assets/logo.png" alt="PPDK Learn owl reading a book">
       </div>
-      <h2 id="progressLabel">0 of 6 activities completed</h2>
-      <progress id="progress" max="6" value="0" aria-labelledby="progressLabel"></progress>
+
+      <div class="section-head">
+        <h2>Choose an activity</h2>
+        <p>Tap a card to start</p>
+      </div>
       <div id="menu" class="grid"></div>
     </section>
 
-    <section id="activity" class="panel" hidden>
-      <button id="homeBtn" class="btn" type="button">← All activities</button>
-      <h2 id="question" tabindex="-1"></h2>
-      <div id="picture" class="picture" aria-hidden="true"></div>
-      <button id="listenBtn" class="btn" type="button">🔊 Hear question</button>
-      <button id="hintBtn" class="btn" type="button">👀 Show hint</button>
-      <p id="hint" hidden></p>
-      <div id="choices" class="choices"></div>
-      <p id="feedback" role="status" aria-live="polite"></p>
+    <section id="activity" hidden aria-labelledby="question">
+      <button id="homeBtn" class="back" type="button"><span class="ico" data-icon="arrow-left"></span>All activities</button>
+      <div class="panel">
+        <span id="activityTag" class="tag"></span>
+        <h2 id="question" tabindex="-1"></h2>
+        <div id="picture" class="picture" aria-hidden="true"></div>
+        <div class="actions">
+          <button id="listenBtn" class="tool" type="button"><span class="ico" data-icon="volume"></span>Hear question</button>
+          <button id="hintBtn" class="tool" type="button" aria-expanded="false"><span class="ico" data-icon="bulb"></span><span id="hintLabel">Show hint</span></button>
+        </div>
+        <p id="hint" class="hint" hidden></p>
+        <div id="choices" class="choices"></div>
+        <p id="feedback" role="status" aria-live="polite"></p>
+        <button id="nextBtn" class="primary" type="button" hidden>Next activity <span class="ico" data-icon="arrow-right"></span></button>
+      </div>
     </section>
+
+    <footer class="foot">PPDK Digital Learning Platform · Prototype</footer>
   </main>
 
-  <script src="child.js"></script>
+  <div id="celebrate" aria-hidden="true" hidden><span class="ico" data-icon="star"></span></div>
+
+  <script type="module" src="child.js"></script>
 </body>
 </html>
