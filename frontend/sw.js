@@ -1,9 +1,8 @@
 // Service worker: keeps a copy of the app's files so the child interface still opens with no connection.
-const CACHE = 'ppdk-shell-v1';
+const CACHE = 'ppdk-shell-v2';
 
 // Files to save at install time. Add the other members' pages and scripts here as they appear.
 const PRECACHE = [
-  '/',
   '/src/offline/localStore.js',
   '/src/offline/syncQueue.js',
   '/src/offline/network.js',
@@ -45,6 +44,6 @@ self.addEventListener('fetch', (event) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : Response.error())))
+      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/src/interfaces/child/index.html') : Response.error())))
   );
 });
