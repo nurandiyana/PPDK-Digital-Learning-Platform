@@ -1,6 +1,6 @@
 'use strict';
 // EVIDENCE for Modularity / Extensibility:
-// a brand-new activity is added by creating ONE new file. No existing file is modified,
+// a brand-new activity is added by creating ONE new file (a test-only name, so it never clashes with real activities). No existing file is modified,
 // yet the server manifest lists it and it loads, passes the contract, and is playable.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,7 +18,7 @@ function snapshot(dir) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const full = path.join(d, e.name);
       if (e.isDirectory()) walk(full);
-      else out[path.relative(dir, full)] = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+      else out[path.relative(dir, full).split(path.sep).join('/')] = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
     }
   })(dir);
   return out;
@@ -28,8 +28,8 @@ const NEW_ACTIVITY = `
 (function (root) {
   var A = root.PPDKActivities;
   A.register(A.createMultipleChoiceActivity({
-    id: 'social-sharing',
-    title: 'Sharing is Caring',
+    id: 'test-only-check',
+    title: 'Test Only Check',
     category: 'social',
     icon: '🤝',
     description: 'Choose the kind thing to do.',
@@ -51,23 +51,23 @@ test('adding one new file adds a new playable activity and changes no existing f
   const filesBefore = scanActivityFiles(tmp);
 
   fs.mkdirSync(path.join(tmp, 'social'), { recursive: true });
-  fs.writeFileSync(path.join(tmp, 'social', 'sharing.js'), NEW_ACTIVITY);
+  fs.writeFileSync(path.join(tmp, 'social', 'test-only-check.js'), NEW_ACTIVITY);
 
   const after = snapshot(tmp);
   const added = Object.keys(after).filter((f) => !(f in before));
   const modified = Object.keys(before).filter((f) => after[f] !== before[f]);
-  assert.deepEqual(added, ['social/sharing.js']);
+  assert.deepEqual(added, ['social/test-only-check.js']);
   assert.deepEqual(modified, [], 'no existing file may change');
 
   const filesAfter = scanActivityFiles(tmp);
   assert.equal(filesAfter.length, filesBefore.length + 1);
-  assert.ok(filesAfter.includes('social/sharing.js'));
+  assert.ok(filesAfter.includes('social/test-only-check.js'));
 
   // load everything fresh, like a browser would after reading the manifest
   Activities.reset();
   filesAfter.forEach((f) => loadActivityFile(path.join(tmp, f)));
   assert.equal(Activities.list().length, filesBefore.length + 1);
-  const fresh = Activities.get('social-sharing');
+  const fresh = Activities.get('test-only-check');
   assert.ok(fresh, 'new activity is registered');
   const q = fresh.getQuestions(1)[0];
   assert.equal(fresh.checkAnswer(q, q.answerId), true);
