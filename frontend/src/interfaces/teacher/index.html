@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Text encoding and mobile-friendly sizing. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The title shown on the browser tab. -->
+  <title>PPDK Learn - Teacher Dashboard</title>
+  <!-- An empty tab icon, so the browser does not ask the server for favicon.ico (which does not exist). -->
+  <link rel="icon" href="data:,">
+  <!-- The shared staff page styles. -->
+  <link rel="stylesheet" href="../../shared/dashboard.css">
+</head>
+<body>
+  <!-- Top bar: page title and the links to each page. -->
+  <header class="topbar">
+    <h1>PPDK Learn · Teacher Dashboard</h1>
+    <!-- Each link changes the #/... part of the address; teacher.js shows the matching page. -->
+    <nav aria-label="Main">
+      <a href="#/students" data-nav="students">Students</a>
+      <a href="#/students/new" data-nav="add">Add student</a>
+      <a href="#/reports" data-nav="reports">Class reports</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Page 1: the list of students (address #/students). -->
+    <section id="view-students" hidden>
+      <div class="card">
+        <h2>Students</h2>
+        <!-- Filters for the list. -->
+        <div class="form-grid">
+          <label>Search by name <input type="search" id="student-search" placeholder="e.g. Aina"></label>
+          <label>Class group <select id="student-class"></select></label>
+        </div>
+        <!-- The student table (filled in by teacher.js). -->
+        <div id="student-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Page 2: add a student (address #/students/new). -->
+    <section id="view-add" hidden>
+      <div class="card narrow">
+        <h2>Add a student</h2>
+        <!-- The form to add a student; the difficulty dropdown is filled in by teacher.js. -->
+        <form id="add-student-form" class="form-grid">
+          <label>Name <input name="name" required maxlength="100"></label>
+          <label>Class group <input name="classGroup" maxlength="50" placeholder="e.g. Morning"></label>
+          <label>Difficulty <span id="add-difficulty"></span></label>
+          <button type="submit">Add student</button>
+        </form>
+        <!-- Error messages. -->
+        <p id="add-student-message" class="message"></p>
+      </div>
+    </section>
+
+    <!-- Page 3: one student's profile (address #/students/<id>/<tab>), filled in by teacher.js. -->
+    <section id="view-student" hidden>
+      <div id="student-panel" class="card"></div>
+    </section>
+
+    <!-- Page 4: class reports (address #/reports). -->
+    <section id="view-reports" hidden>
+      <div class="card">
+        <h2>Class report</h2>
+        <!-- Report filters: class group and dates. -->
+        <form id="report-form" class="form-grid">
+          <label>Class group <select name="classGroup" id="report-class"></select></label>
+          <label>From <input type="date" name="from"></label>
+          <label>To <input type="date" name="to"></label>
+          <button type="submit">Show report</button>
+        </form>
+        <!-- Messages such as errors. -->
+        <p id="report-message" class="message"></p>
+      </div>
+      <!-- The report itself (filled in by teacher.js). -->
+      <div id="report-output"></div>
+    </section>
+
+    <!-- Shown if the dashboard cannot load at all (e.g. the server is not running). -->
+    <p id="page-message" class="message"></p>
+  </main>
+
+  <!-- The page code (a module, so it can import the shared helpers). -->
+  <script type="module" src="teacher.js"></script>
+</body>
+</html>

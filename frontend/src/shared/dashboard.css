@@ -1,0 +1,182 @@
+/* Styles shared by the Teacher Dashboard and the Admin Interface (staff pages, not the child pages). */
+
+/* Colours and sizes used everywhere, kept in one place. */
+:root {
+  --bg: #f6f7fb;          /* page background */
+  --panel: #ffffff;       /* card background */
+  --text: #1f2430;        /* main text */
+  --muted: #5d6475;       /* less important text */
+  --line: #dde1ea;        /* borders */
+  --accent: #3b5bdb;      /* buttons and highlights */
+  --accent-soft: #e8edff; /* light highlight */
+  --ok: #1e7b46;          /* success messages */
+  --error: #b42318;       /* error messages */
+  --radius: 10px;         /* rounded corners */
+}
+
+/* Use the full width calculation that includes padding and borders. */
+* { box-sizing: border-box; }
+
+/* Anything marked hidden stays hidden, even if another rule gives it a display style. */
+[hidden] { display: none !important; }
+
+/* Page font, colours and spacing. */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* The top bar with the page title and navigation. */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The page title in the top bar. */
+.topbar h1 { margin: 0; font-size: 1.25rem; }
+
+/* The navigation buttons. */
+.topbar nav { display: flex; gap: 8px; }
+
+/* A navigation button or link. */
+.topbar nav button, .topbar nav a {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The navigation button or link of the page being shown. */
+.topbar nav button[aria-current="page"], .topbar nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+/* The main area of the page. */
+main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+/* Section headings. */
+h2 { margin: 0 0 12px; font-size: 1.15rem; }
+h3 { margin: 20px 0 8px; font-size: 1rem; }
+
+/* A white card that groups related things. */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+/* A narrower card, for short forms such as "Add a student". */
+.card.narrow { max-width: 720px; }
+
+/* The "Back to students" link above a student's page. */
+.back-link { display: inline-block; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Links inside tables (e.g. student names). */
+td a:not(.button) { color: var(--accent); font-weight: 600; text-decoration: none; }
+td a:not(.button):hover { text-decoration: underline; }
+
+/* Forms: labels above their inputs, in a grid that wraps. */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+
+/* A label with its input under it. */
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+
+/* A label with a checkbox next to its text. */
+label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+
+/* Text boxes, dropdowns and text areas. */
+input, select, textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+/* Template data is code, so use a fixed-width font. */
+textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+
+/* A clear outline for whatever the keyboard is on. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Buttons. */
+button, .button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* Less important buttons. */
+button.secondary, .button.secondary { background: #fff; color: var(--accent); }
+
+/* Buttons that cannot be used right now. */
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* A row of buttons. */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+
+/* A row of buttons inside a table cell, with no space above. */
+.actions.tight { margin-top: 0; }
+
+/* Smaller buttons inside table cells. */
+td .button { padding: 4px 10px; font-size: 0.9rem; }
+
+/* Tabs inside a card (Profile / Sensory / Progress). Each tab is a link with its own address. */
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* A row of stat boxes. */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+
+/* One stat box: big number, small title. */
+.stat { background: var(--bg); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; }
+.stat strong { font-size: 1.4rem; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+
+/* Tables. */
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+
+/* Let wide tables scroll sideways on small screens. */
+.table-wrap { overflow-x: auto; }
+
+/* Small coloured labels, e.g. for status or role. */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--line); }
+.badge.published, .badge.active { background: #e6f4ea; border-color: #a6d9b6; color: var(--ok); }
+.badge.draft { background: #fff7e0; border-color: #f0d58a; color: #7a5a00; }
+.badge.retired, .badge.inactive { background: #f1f1f4; color: var(--muted); }
+
+/* Messages after saving. */
+.message { margin: 0; font-size: 0.9rem; }
+.message.ok { color: var(--ok); }
+.message.error { color: var(--error); }
+
+/* Text shown when a list is empty. */
+.empty, .hint { color: var(--muted); font-size: 0.9rem; }
+
+/* The pop-up box for resetting a password. */
+dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; max-width: 360px; width: 100%; }
+dialog::backdrop { background: rgb(0 0 0 / 0.3); }
