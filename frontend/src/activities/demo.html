@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPDK Learning Activities (Member 3 demo)</title>
+  <link rel="stylesheet" href="core/activity-runner.css">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f7fafc; }
+    h1 { text-align: center; font-size: 1.6rem; }
+    .bar { display: flex; gap: 12px; justify-content: center; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    select { font-size: 1.1rem; padding: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto; }
+    .card { min-height: 120px; font-size: 1.3rem; border: 3px solid #1f4e79; border-radius: 18px; background: #fff; cursor: pointer; padding: 12px; }
+    .card small { display: block; color: #555; font-size: 0.9rem; margin-top: 4px; }
+    pre { background: #fff; border: 1px solid #cfd8dc; padding: 12px; max-width: 900px; margin: 16px auto; overflow: auto; }
+    #status { text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Learning Activities</h1>
+  <div class="bar">
+    <label>Level <select id="level"><option>1</option><option>2</option><option>3</option></select></label>
+  </div>
+  <div id="menu" class="grid"></div>
+  <div id="stage"></div>
+  <p id="status"></p>
+  <pre id="result" hidden></pre>
+
+  <script src="core/activity-base.js"></script>
+  <script src="core/rewards.js"></script>
+  <script src="core/activity-runner.js"></script>
+  <script src="core/activity-loader.js"></script>
+  <script>
+    var menu = document.getElementById('menu');
+    var stage = document.getElementById('stage');
+    var statusBox = document.getElementById('status');
+    var resultBox = document.getElementById('result');
+
+    function showMenu() { stage.innerHTML = ''; menu.hidden = false; }
+
+    function play(id) {
+      menu.hidden = true;
+      resultBox.hidden = true;
+      PPDKRunner.start(stage, id, {
+        studentId: 'demo-student',
+        level: Number(document.getElementById('level').value),
+        onExit: showMenu,
+        onComplete: function (result) {
+          resultBox.textContent = JSON.stringify(result, null, 2);
+          resultBox.hidden = false;
+          PPDKRunner.postResult(result).then(function (saved) {
+            statusBox.textContent = 'Saved to server. Server-confirmed points: ' + saved.result.points;
+          }).catch(function () {
+            statusBox.textContent = 'Could not reach the server. Result kept for the offline sync queue.';
+          });
+        }
+      });
+    }
+
+    PPDKLoader.loadAll().then(function (activities) {
+      activities.forEach(function (a) {
+        var card = document.createElement('button');
+        card.className = 'card';
+        card.innerHTML = '<span style="font-size:2.4rem">' + a.icon + '</span><br>' + a.title + '<small>' + a.category + '</small>';
+        card.addEventListener('click', function () { play(a.id); });
+        menu.appendChild(card);
+      });
+    }).catch(function (err) { statusBox.textContent = 'Could not load activities: ' + err.message; });
+  </script>
+</body>
+</html>
