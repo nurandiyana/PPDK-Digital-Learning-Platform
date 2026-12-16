@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPDK Learn - Login</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Same look as the child interface (login.css copies child.css's tokens/components). -->
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to login form</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../../shared/assets/logo-mark.png" alt="" onerror="this.onerror=null;this.src='../../shared/assets/logo.png'">
+        <span>PPDK Learn</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Double-bezel: the white card sits in a soft outer shell (premium layering). -->
+    <div class="login-shell rise">
+    <div class="login-card">
+      <div class="card-head rise">
+        <div>
+          <h1>Log in to PPDK Learn</h1>
+          <p class="lead">For children, teachers and admins. No account yet? Ask your teacher or admin.</p>
+          <ul class="roles" aria-label="Who can log in">
+            <li class="chip t-blue">Child</li>
+            <li class="chip t-mint">Teacher</li>
+            <li class="chip t-violet">Admin</li>
+          </ul>
+        </div>
+        <img class="card-art" src="../../shared/assets/logo.png" alt="PPDK Learn owl reading a book">
+      </div>
+      <!-- Shown when already logged in, with a logout button (filled in by login.js);
+           login.js hides the form in that state so the two never show together. -->
+      <p id="who-message" class="who" role="status"></p>
+      <button type="button" id="logout-button" class="tool" hidden>Log out</button>
+      <!-- The login form. -->
+      <form id="login-form">
+        <div class="field rise">
+          <label for="username">Username</label>
+          <input id="username" name="username" required autocomplete="username">
+        </div>
+        <div class="field rise">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <button type="button" id="show-password" class="show-btn" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="login-button" class="primary rise">
+          <span class="primary-label">Log in</span>
+          <span class="primary-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </form>
+      <!-- role=status announces errors to screen readers without moving focus. -->
+      <p id="login-message" class="rise" role="status" aria-live="polite"></p>
+      <footer class="foot">PPDK Digital Learning Platform · Prototype</footer>
+    </div>
+    </div>
+  </main>
+  <script type="module" src="login.js"></script>
+</body>
+</html>

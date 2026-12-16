@@ -23,7 +23,8 @@ export async function syncNow() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // TODO: add the Authorization token here once Member 1's login is ready
+        // The login token saved by Member 1's login page (absent when not logged in).
+        ...(localStorage.getItem('ppdk_token') ? { Authorization: `Bearer ${localStorage.getItem('ppdk_token')}` } : {}),
       },
       body: JSON.stringify({ results: pending }),
     });

@@ -1,7 +1,5 @@
-// Turns passwords into hashes so the real password is never stored.
-// PLACEHOLDER until Member 1 (Login & Security) provides the team's hashing code.
-// The users module receives the hasher as a parameter, so Member 1's version can replace
-// this file without changing usersService.js. Login (Member 1) can use verifyPassword.
+// Turns passwords into hashes so the real password is never stored (Member 1, Login & Security).
+// The users module receives the hasher as a parameter; login (modules/auth) uses verifyPassword.
 
 // Node's built-in crypto library (nothing to install).
 const crypto = require('node:crypto');

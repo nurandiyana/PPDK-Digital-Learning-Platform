@@ -2,7 +2,8 @@
 // It is NOT the team's main server: it only puts the dashboard modules and pages together so
 // they can be tried and recorded for the demo before all the parts are merged.
 // Start it with:  node backend/src/dev/dashboardDemo.js   then open http://localhost:3000
-// Login and access control (Member 1) are not added yet, so anyone who opens it can use it.
+// Login and access control (Member 1): /api/auth/login issues tokens; the routes below
+// require a token, and some routes require a specific role (admin/teacher).
 
 // Node's built-in libraries: path (build file paths) and crypto (make random passwords).
 const path = require('node:path');
@@ -18,12 +19,13 @@ const { createReportRouter } = require('../modules/report/report');
 const { createUsersRouter } = require('../modules/users/users');
 const { createContentRouter } = require('../modules/content/content');
 const { createSettingsRouter } = require('../modules/settings/settings');
+const { createAuth } = require('../modules/auth/auth');
 // The in-memory stores (a real database can replace them later).
 const { createMemoryStudentRepo } = require('../repositories/memoryStudentRepo');
 const { createMemoryResultRepo } = require('../repositories/memoryResultRepo');
 const { createMemoryUserRepo } = require('../repositories/memoryUserRepo');
 const { createMemoryContentRepo } = require('../repositories/memoryContentRepo');
-// The placeholder password hasher (Member 1's will replace it).
+// The password hasher (Member 1, Login & Security).
 const { hashPassword } = require('../modules/users/passwordHasher');
 // The sample data.
 const { createDashboardSeed } = require('../../../database/seed/dashboardSeed');
@@ -53,23 +55,33 @@ function createDemoApp(seed = createDashboardSeed()) {
   const app = express();
   // Read JSON request bodies.
   app.use(express.json());
+  // Login (Member 1) + the access rules for each module (role-based access control).
+  const auth = createAuth(userRepo);
+  const staffOnly = [auth.requireLogin, auth.requireRole('teacher', 'admin')];
+  const adminOnly = [auth.requireLogin, auth.requireRole('admin')];
   // Mount each module at its address. The student and result stores are shared between modules.
-  app.use('/api/settings', createSettingsRouter(dashboardConfig));
-  app.use('/api/students', createStudentsRouter(studentRepo, dashboardConfig));
-  app.use('/api/progress', createProgressRouter(studentRepo, resultRepo, dashboardConfig));
-  app.use('/api/reports', createReportRouter(studentRepo, resultRepo, dashboardConfig));
-  app.use('/api/users', createUsersRouter(userRepo, dashboardConfig, { studentRepo }));
-  app.use('/api/content', createContentRouter(contentRepo, dashboardConfig));
+  app.use('/api/auth', auth.router);
+  app.use('/api/settings', ...staffOnly, createSettingsRouter(dashboardConfig));
+  app.use('/api/students', ...staffOnly, createStudentsRouter(studentRepo, dashboardConfig));
+  app.use('/api/progress', ...staffOnly, createProgressRouter(studentRepo, resultRepo, dashboardConfig));
+  app.use('/api/reports', ...staffOnly, createReportRouter(studentRepo, resultRepo, dashboardConfig));
+  app.use('/api/users', ...adminOnly, createUsersRouter(userRepo, dashboardConfig, { studentRepo }));
+  // Content: any logged-in user may read it (the child interface needs published items); only admin may change it.
+  app.use('/api/content', (req, res, next) => (req.method === 'GET'
+    ? auth.requireLogin(req, res, next)
+    : auth.requireLogin(req, res, () => auth.requireRole('admin')(req, res, next))), createContentRouter(contentRepo, dashboardConfig));
   // Any other /api address does not exist: answer with JSON instead of an HTML page.
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   // Serve the web pages from the frontend folder.
   app.use(express.static(FRONTEND_DIR));
-  // The home address opens a small page with links to the two dashboards.
+  // The home address opens a small page with links to all the interfaces.
   app.get('/', (req, res) => res.type('html').send(
     '<!doctype html><meta charset="utf-8"><title>PPDK Learn dashboards</title>'
     + '<h1>PPDK Learn</h1><ul>'
+    + '<li><a href="/src/interfaces/login/">Login</a></li>'
     + '<li><a href="/src/interfaces/teacher/">Teacher Dashboard</a></li>'
-    + '<li><a href="/src/interfaces/admin/">Admin Interface</a></li></ul>'));
+    + '<li><a href="/src/interfaces/admin/">Admin Interface</a></li>'
+    + '<li><a href="/src/interfaces/child/">Child Interface</a></li></ul>'));
   // If something goes wrong (e.g. the request body is not valid JSON), answer with a short JSON error.
   app.use((err, req, res, next) => {
     // Use the error's own status (400 for bad JSON), or 500 for anything unexpected.
@@ -92,9 +104,11 @@ if (require.main === module) {
   app.listen(port, () => {
     // Tell the user where to go.
     console.log(`Dashboard demo running at http://localhost:${port}`);
+    console.log(`  Login:             http://localhost:${port}/src/interfaces/login/`);
     console.log(`  Teacher Dashboard: http://localhost:${port}/src/interfaces/teacher/`);
     console.log(`  Admin Interface:   http://localhost:${port}/src/interfaces/admin/`);
-    // Show the sample accounts' passwords (only useful once Member 1's login is added).
+    console.log(`  Child Interface:   http://localhost:${port}/src/interfaces/child/`);
+    // Show the sample accounts' passwords, to log in with on the login page.
     console.log('Sample accounts for this run (passwords change every start):');
     for (const [username, password] of Object.entries(passwords)) console.log(`  ${username}: ${password}`);
   });

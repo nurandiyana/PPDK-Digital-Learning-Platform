@@ -1,0 +1,19 @@
+﻿✔ correct login works for every role and never sends the password hash (363.7862ms)
+✔ wrong password, unknown user and inactive account all get the same 401 (207.2881ms)
+✔ no token gets 401, the wrong role gets 403, the right role gets through (300.9401ms)
+✔ me returns the logged-in user, and logout kills the token (201.3489ms)
+✔ the login page is served (151.1176ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1590.7109
+
+Login endpoint timing (POST /api/auth/login, localhost, this machine):
+  attempt 1: 229 ms (first request, includes connection setup)
+  attempt 2: 46 ms
+  attempt 3: 42 ms
+Note: most of the time is scrypt password hashing on purpose (slow hash), not network.
