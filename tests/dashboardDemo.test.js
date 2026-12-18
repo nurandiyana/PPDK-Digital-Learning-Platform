@@ -28,8 +28,18 @@ async function start(t) {
   t.after(() => { server.closeAllConnections?.(); server.close(); });
   // The server's address.
   const base = `http://localhost:${server.address().port}`;
-  // Sends a request and gives back the raw response.
-  const call = (path, options) => fetch(base + path, options);
+  // Log in as the admin (Member 1's auth): these tests check the modules, not the login.
+  const loginRes = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: passwords.admin }),
+  });
+  const { token } = await loginRes.json();
+  // Sends a request (with the admin token unless the caller sets its own) and gives back the raw response.
+  const call = (path, options = {}) => fetch(base + path, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}`, ...(options.headers || {}) },
+  });
   // Give the test the request helper and the passwords.
   return { call, passwords };
 }

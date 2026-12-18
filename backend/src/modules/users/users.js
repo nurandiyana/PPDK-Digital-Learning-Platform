@@ -1,6 +1,6 @@
 // Routes for user accounts (Admin Interface).
 // The router only handles HTTP; all the account rules live in usersService.js.
-// Admin-only access will be added with Member 1's authorize middleware when it is ready.
+// Admin-only access is enforced where this router is mounted (Member 1's auth middleware).
 
 // Express is the web framework that matches URLs to functions.
 const express = require('express');
