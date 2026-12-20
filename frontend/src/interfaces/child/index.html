@@ -11,7 +11,6 @@
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <header class="topbar">
     <div class="topbar-inner">
@@ -51,13 +50,11 @@
           </select>
         </label>
         <label class="check"><input id="contrast" type="checkbox"><span data-i18n="contrast">High contrast</span></label>
-        <button id="resetBtn" class="linkbtn" type="button" data-i18n="reset">Reset my progress</button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- HOME -->
     <section id="home" aria-labelledby="greeting">
       <div class="hero">
         <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -65,14 +62,6 @@
           <p class="eyebrow" data-i18n="eyebrow">Today's learning</p>
           <h1 id="greeting"><span id="greetWord">Hello</span>, <span id="childName">friend</span>!</h1>
           <p class="lead" data-i18n="lead">Choose an activity and let's play together.</p>
-          <ul class="stats">
-            <li><span class="ico star" data-icon="star"></span><strong id="stars">0</strong> <span id="starsWord">stars</span></li>
-            <li><span class="ico zap" data-icon="zap"></span><strong id="points">0</strong> <span id="pointsWord">points</span></li>
-          </ul>
-          <div class="progress-wrap">
-            <div class="progress-label"><span id="progressLabel">0 of 6 activities completed</span></div>
-            <progress id="progress" max="6" value="0" aria-labelledby="progressLabel"></progress>
-          </div>
         </div>
         <div class="hero-owl" id="heroOwl" role="img" aria-label="PPDK Learn owl"></div>
       </div>
@@ -82,56 +71,6 @@
         <p data-i18n="tap">Tap a card to start</p>
       </div>
       <div id="menu" class="grid"></div>
-
-      <div class="friends">
-        <div class="section-head">
-          <h2 data-i18n="friendsTitle">My ocean friends</h2>
-          <p data-i18n="friendsSub">Finish an activity to meet a new friend</p>
-        </div>
-        <div id="friends" class="friend-grid"></div>
-      </div>
-    </section>
-
-    <!-- ACTIVITY -->
-    <section id="activity" hidden aria-labelledby="question">
-      <button id="homeBtn" class="back" type="button"><span class="ico" data-icon="arrow-left"></span><span data-i18n="back">All activities</span></button>
-      <div class="panel">
-        <div id="quiz">
-          <div class="meta">
-            <span id="activityTag" class="tag"></span>
-            <span id="qCount" class="qcount"></span>
-          </div>
-          <div id="steps" class="steps" aria-hidden="true"></div>
-
-          <div class="coach">
-            <div id="quizOwl" class="quiz-owl" aria-hidden="true"></div>
-            <p id="bubble" class="bubble"></p>
-          </div>
-
-          <h2 id="question" tabindex="-1"></h2>
-          <div id="picture" class="picture" aria-hidden="true"></div>
-          <div class="actions">
-            <button id="listenBtn" class="tool" type="button"><span class="ico" data-icon="volume"></span><span data-i18n="hear">Hear question</span></button>
-            <button id="hintBtn" class="tool" type="button" aria-expanded="false"><span class="ico" data-icon="bulb"></span><span id="hintLabel">Show hint</span></button>
-          </div>
-          <p id="hint" class="hint" hidden></p>
-          <div id="choices" class="choices"></div>
-          <p id="feedback" role="status" aria-live="polite"></p>
-          <button id="nextBtn" class="primary" type="button" hidden><span id="nextLabel"></span><span class="ico" data-icon="arrow-right"></span></button>
-        </div>
-
-        <div id="result" class="result" hidden>
-          <div id="resultOwl" class="result-owl" aria-hidden="true"></div>
-          <h2 id="resultTitle" tabindex="-1"></h2>
-          <div id="resultStars" class="result-stars" role="img"></div>
-          <p id="resultPoints" class="result-points"></p>
-          <p id="resultFriend" class="result-friend" hidden><span id="frEmoji" class="fr-emoji" aria-hidden="true"></span><span id="frText"></span></p>
-          <div class="actions">
-            <button id="resultNext" class="primary" type="button"><span id="resultNextLabel"></span><span class="ico" data-icon="arrow-right"></span></button>
-            <button id="resultHome" class="tool big" type="button" data-i18n="toHome">Back to menu</button>
-          </div>
-        </div>
-      </div>
     </section>
 
     <footer class="foot">
@@ -141,8 +80,7 @@
     </footer>
   </main>
 
-  <canvas id="confetti" aria-hidden="true"></canvas>
-
+  <script src="feedback.js"></script>
   <script type="module" src="child.js"></script>
 </body>
 </html>
