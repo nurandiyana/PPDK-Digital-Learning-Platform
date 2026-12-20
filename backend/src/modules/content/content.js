@@ -1,6 +1,6 @@
 // Routes for the Content Manager (Admin Interface).
 // The router only handles HTTP; all the content rules live in contentService.js.
-// Admin-only access for changes will be added with Member 1's authorize middleware when it is ready.
+// Admin-only access for changes is enforced where this router is mounted (Member 1's auth middleware).
 
 // Express is the web framework that matches URLs to functions.
 const express = require('express');

@@ -1,0 +1,124 @@
+/* Login look: the child interface's design tokens (child.css), elevated for a form:
+   solid white double-bezel panel like the child's activity panel (not the home hero
+   gradient), field radius like the child's settings fields, pill only on the main
+   button/chip. Motion is transform/opacity only and honours reduced-motion + the
+   child's saved high-contrast setting (body.contrast, read from ppdk_sensory). */
+:root {
+  --ink: #16294d; --muted: #566683; --bg: #f3f6fb; --surface: #fff; --line: #dfe6f0;
+  --primary: #1f63c9; --primary-ink: #fff; --primary-soft: #e6f0ff;
+  --warn: #8f5400; --warn-soft: #fff3d6; --bad: #b3261e; --bad-soft: #fdecea;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --shadow: 0 1px 2px rgba(22, 41, 77, .06), 0 18px 44px rgba(22, 41, 77, .10);
+}
+.t-blue { --tint: #e3eeff; --tint-ink: #1f5fc0; }
+.t-mint { --tint: #dff5ea; --tint-ink: #137049; }
+.t-violet { --tint: #ece8ff; --tint-ink: #5a43c4; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 20px; }
+body { margin: 0; color: var(--ink); font-family: Nunito, "Segoe UI", Verdana, system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(56rem 30rem at 50% -8rem, #ffffff 0%, var(--bg) 62%); background-color: var(--bg); }
+h1, p, ul { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: .2rem solid var(--primary); outline-offset: .2rem; }
+
+.skip { position: absolute; left: -999px; top: .5rem; z-index: 100; padding: .5rem 1rem; background: var(--primary); color: #fff; border-radius: .5rem; }
+.skip:focus { left: .5rem; }
+
+/* Staggered entrance: fill backwards only, so hover/press transforms work after it ends */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.rise { animation: rise .55s var(--ease) backwards; }
+
+/* Header (same as the child page, solid bar here: nothing scrolls under it) */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-inner { display: flex; align-items: center; gap: .6rem; max-width: 68rem; margin: 0 auto; padding: .6rem 1.25rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; font-weight: 800; }
+.brand img { height: 2.6rem; width: auto; }
+
+main { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1.25rem 2rem; }
+
+/* Double-bezel: soft outer shell, white inner card, concentric radii */
+.login-shell { max-width: 32.5rem; margin: 1.5rem auto 0; padding: .5rem; background: #e9eff8; border: 1px solid var(--line); border-radius: 2rem; box-shadow: var(--shadow); }
+.login-card { padding: 1.75rem 2rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; animation-delay: .05s; }
+.card-art { width: 5rem; height: 5rem; flex: none; padding: .45rem; object-fit: contain; background: var(--t-blue, #e3eeff); background-color: #e3eeff; border: 1px solid var(--line); border-radius: 1.1rem; }
+.login-card h1 { margin: 0 0 .35rem; font-size: 1.9rem; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+.lead { font-size: 1rem; color: var(--muted); }
+
+/* Who can log in: the child's tint chips */
+.roles { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; padding: 0; list-style: none; }
+.chip { padding: .3rem .8rem; background: var(--tint); color: var(--tint-ink); border-radius: 999px; font-size: .85rem; font-weight: 800; }
+
+/* "Already logged in as ..." chip, like the child's stats pills */
+.who { display: inline-flex; align-items: center; margin-top: 1rem; padding: .4rem .9rem; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--line); border-radius: 999px; font-weight: 700; }
+.who:empty { display: none; }
+.who:not(:empty) + .tool { margin-top: .75rem; }
+
+/* The child's pill tool button (used for Log out) */
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1rem; background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px; font-weight: 700; transition: border-color .2s var(--ease), transform .2s var(--ease); }
+.tool:hover { border-color: var(--primary); }
+.tool:active { transform: scale(.98); }
+
+/* Fields grouped close together; radius like the child's settings fields */
+.field { display: grid; gap: .3rem; margin-top: 1rem; text-align: left; font-weight: 700; animation-delay: .12s; }
+.field input { width: 100%; min-height: 3.25rem; padding: .6rem 1rem; font-weight: 600; background: var(--surface); border: 2px solid var(--line); border-radius: .7rem; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+.field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.field input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-soft); }
+
+/* Show/hide password sits inside the field, clear of the text */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 5.5rem; }
+.show-btn { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); min-height: 2.5rem; padding: .3rem .8rem; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--line); border-radius: 999px; font-size: .85rem; font-weight: 800; transition: border-color .2s var(--ease), transform .2s var(--ease); }
+.show-btn:hover { border-color: var(--primary); }
+.show-btn:active { transform: translateY(-50%) scale(.97); }
+
+/* Primary pill with nested arrow chip (button-in-button), press physics on the whole button */
+.primary { display: flex; align-items: center; width: 100%; min-height: 3.5rem; margin-top: 1.25rem; padding: .45rem .5rem .45rem 1.5rem; background: var(--primary); color: var(--primary-ink); border: 0; border-radius: 999px; font-size: 1.15rem; font-weight: 800; box-shadow: 0 6px 16px rgba(31, 99, 201, .28), inset 0 1px 0 rgba(255, 255, 255, .25); transition: transform .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease); animation-delay: .2s; }
+.primary-label { flex: 1; text-align: center; }
+.primary:hover:not(:disabled) { background: #1a56ad; transform: translateY(-1px); }
+.primary:hover:not(:disabled) .primary-arrow { transform: translateX(2px) scale(1.06); }
+.primary:active:not(:disabled) { transform: scale(.98); }
+.primary:disabled { opacity: .65; cursor: wait; }
+.primary-arrow { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; background: rgba(255, 255, 255, .18); border-radius: 999px; transition: transform .25s var(--ease); }
+.primary-arrow svg { width: 1.15rem; height: 1.15rem; }
+
+/* Error message: the child's soft hint box with a "!" badge. Its space is reserved
+   (min-height, transparent when empty) so the card does not jump when it appears. */
+#login-message { display: flex; align-items: center; min-height: 2.9rem; margin-top: .9rem; padding: .65rem 1rem; background: var(--warn-soft); color: var(--warn); border-radius: .9rem; font-weight: 700; animation-delay: .26s; }
+#login-message:empty { background: transparent; }
+#login-message:not(:empty)::before { content: "!"; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; flex: none; margin-right: .6rem; background: var(--warn); color: #fff; border-radius: 999px; font-weight: 800; }
+
+/* Footer inside the card, under a hairline */
+.foot { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--line); text-align: center; font-size: .8rem; color: var(--muted); }
+
+/* High contrast: the child's contrast tokens, applied to this page's surfaces
+   (login.js turns this on from the child's saved ppdk_sensory setting). */
+body.contrast { --bg: #fff; --surface: #fff; --ink: #000; --muted: #000; --line: #000; --primary: #0033a0; --primary-soft: #e8eeff; --warn: #5c3a00; --warn-soft: #fff2c4; --bad: #8a0000; --bad-soft: #ffe0e0; background: #fff; }
+body.contrast .login-shell, body.contrast .login-card, body.contrast .field input, body.contrast .card-art { border: 3px solid #000; }
+body.contrast .login-shell { background: #fff; }
+body.contrast .chip { background: #fff; color: #000; border: 2px solid #000; }
+body.contrast .primary { box-shadow: none; }
+body.contrast * { transition: none !important; animation: none !important; }
+
+@media (max-width: 640px) {
+  .login-card { padding: 1.4rem 1.4rem 1rem; }
+  .login-card h1 { font-size: 1.6rem; }
+  .card-art { display: none; }
+}
+/* Short screens (tablet landscape): tighten everything so the form fits without scrolling */
+@media (max-height: 700px) {
+  main { padding-top: .75rem; }
+  .login-shell { margin-top: .75rem; padding: .4rem; }
+  .login-card { padding: 1.25rem 1.4rem 1rem; }
+  .card-art { display: none; }
+  .roles { margin-top: .6rem; }
+  .login-card h1 { font-size: 1.6rem; }
+  .field { margin-top: .8rem; }
+  .field input { min-height: 2.9rem; }
+  .primary { margin-top: 1rem; min-height: 3.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
