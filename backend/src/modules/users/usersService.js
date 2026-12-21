@@ -72,10 +72,27 @@ function validateUser(input, config = defaultConfig, partial = false) {
   return errors;
 }
 
+// Checks an avatar choice such as { icon: 'owl', colour: 'sky' } against the config.
+// Returns a list of error messages; an empty list means it is valid.
+function validateAvatar(avatar, config = defaultConfig) {
+  // The pictures and colours that can be chosen.
+  const { icons, colours } = config.users.avatar;
+  // It must be a plain object.
+  if (!avatar || typeof avatar !== 'object' || Array.isArray(avatar)) return ['avatar must be an object with an icon and a colour'];
+  // Collect every problem.
+  const errors = [];
+  // The picture must be one from the config (Object.hasOwn so names like "toString" do not count).
+  if (typeof avatar.icon !== 'string' || !Object.hasOwn(icons, avatar.icon)) errors.push(`avatar icon must be one of: ${Object.keys(icons).join(', ')}`);
+  // The colour must be one from the config.
+  if (typeof avatar.colour !== 'string' || !Object.hasOwn(colours, avatar.colour)) errors.push(`avatar colour must be one of: ${Object.keys(colours).join(', ')}`);
+  // Give back the list of problems (empty if none).
+  return errors;
+}
+
 // Creates the users service.
 // userRepo    = { list(), get(id), findByUsername(username), save(user) }
 // studentRepo = { get(id) } (optional) -> used to check that a child account points to a real student.
-// options.hasher = { hashPassword(password) } -> Member 1's hasher can be passed in here.
+// options.hasher = { hashPassword(password), verifyPassword(password, hash) } -> Member 1's hasher can be passed in here.
 function createUsersService(userRepo, config = defaultConfig, { studentRepo, hasher = defaultHasher } = {}) {
 
   // Counts active admins other than the given user. Used so the last admin cannot be removed.
@@ -198,8 +215,67 @@ function createUsersService(userRepo, config = defaultConfig, { studentRepo, has
       // Save it and send it back without the password hash.
       return ok(publicUser(userRepo.save(updated)));
     },
+
+    // "My profile": a logged-in user changes their OWN name and avatar.
+    // Only these two fields are allowed here; role, active and username stay with the admin.
+    updateOwnProfile(userId, input) {
+      // Find the logged-in user's account.
+      const user = userRepo.get(userId);
+      // No such account, or it was turned off: "not found".
+      if (!user || !user.active) return fail(404, 'user not found');
+      // The details must be a plain object.
+      if (!input || typeof input !== 'object' || Array.isArray(input)) return fail(400, 'profile details must be an object');
+      // Any field other than name and avatar is refused, so nobody can make themselves an admin here.
+      const others = Object.keys(input).filter((key) => key !== 'name' && key !== 'avatar');
+      // Explain which fields were not allowed.
+      if (others.length) return fail(400, `only name and avatar can be changed in My profile (not: ${others.join(', ')})`);
+      // Collect every problem.
+      const errors = [];
+      // Check the name with the same rule the admin's form uses.
+      if (input.name !== undefined) errors.push(...validateUser({ name: input.name }, config, true));
+      // Check the avatar against the config.
+      if (input.avatar !== undefined) errors.push(...validateAvatar(input.avatar, config));
+      // Any problem: reject with all the messages.
+      if (errors.length) return fail(400, errors.join('; '));
+      // Copy the account to change it.
+      const updated = { ...user };
+      // The new name, without spaces at the ends.
+      if (input.name !== undefined) updated.name = input.name.trim();
+      // The new avatar (only the two known fields are kept).
+      if (input.avatar !== undefined) updated.avatar = { icon: input.avatar.icon, colour: input.avatar.colour };
+      // Save it and send it back without the password hash.
+      return ok(publicUser(userRepo.save(updated)));
+    },
+
+    // "My profile": a logged-in user changes their OWN password.
+    // The current password is needed, so someone using an unlocked computer cannot change it.
+    changeOwnPassword(userId, input) {
+      // Find the logged-in user's account.
+      const user = userRepo.get(userId);
+      // No such account, or it was turned off: "not found".
+      if (!user || !user.active) return fail(404, 'user not found');
+      // Read the two passwords that were sent.
+      const { currentPassword, newPassword } = input || {};
+      // The current password must be right (checked with the hasher, never compared as plain text).
+      if (typeof currentPassword !== 'string' || !hasher.verifyPassword(currentPassword, user.passwordHash)) {
+        // Wrong or missing: refuse.
+        return fail(400, 'current password is not correct');
+      }
+      // The new password must be text.
+      if (typeof newPassword !== 'string') return fail(400, 'newPassword is required');
+      // It must follow the same length rule as every other password.
+      const errors = validateUser({ password: newPassword }, config, true);
+      // Too short or too long: refuse with the rule.
+      if (errors.length) return fail(400, errors.join('; '));
+      // Changing to the same password does nothing useful, so say so.
+      if (newPassword === currentPassword) return fail(400, 'the new password must be different from the current one');
+      // Save the new password as a hash.
+      userRepo.save({ ...user, passwordHash: hasher.hashPassword(newPassword) });
+      // Say it worked (the hash is never sent back).
+      return ok({ passwordChanged: true });
+    },
   };
 }
 
 // Make the service and the helpers available to other files and tests.
-module.exports = { createUsersService, validateUser, publicUser };
+module.exports = { createUsersService, validateUser, validateAvatar, publicUser };

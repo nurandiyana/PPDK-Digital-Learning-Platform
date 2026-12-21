@@ -1,4 +1,4 @@
-// Routes for user accounts (Admin Interface).
+// Routes for user accounts (Admin Interface), and "My profile" for any logged-in teacher or admin.
 // The router only handles HTTP; all the account rules live in usersService.js.
 // Admin-only access is enforced where this router is mounted (Member 1's auth middleware).
 
@@ -37,5 +37,27 @@ function createUsersRouter(userRepo, config, options) {
   return router;
 }
 
-// Make the function available to other files.
-module.exports = { createUsersRouter };
+// Creates the "My profile" router: a logged-in teacher or admin changes their OWN account.
+// It must be mounted after Member 1's requireLogin, which tells us who is logged in (req.user).
+// Same service and rules as the admin routes above, but only for the logged-in user's own id.
+function createProfileRouter(userRepo, config, options) {
+  // Make the service that the routes below will call.
+  const service = createUsersService(userRepo, config, options);
+  // A router that is later mounted at /api/profile.
+  const router = express.Router();
+  // Every profile route needs to know who is logged in.
+  router.use((req, res, next) => (req.user ? next() : res.status(401).json({ error: 'please log in first' })));
+
+  // GET /api/profile: my own account.
+  router.get('/', (req, res) => send(res, service.getUser(req.user.id)));
+  // PUT /api/profile: change my own name and/or avatar.
+  router.put('/', (req, res) => send(res, service.updateOwnProfile(req.user.id, req.body)));
+  // PUT /api/profile/password: change my own password (the current one is needed).
+  router.put('/password', (req, res) => send(res, service.changeOwnPassword(req.user.id, req.body)));
+
+  // Give the router back so the app can mount it.
+  return router;
+}
+
+// Make the functions available to other files.
+module.exports = { createUsersRouter, createProfileRouter };

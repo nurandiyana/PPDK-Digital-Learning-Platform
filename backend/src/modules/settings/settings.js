@@ -19,6 +19,7 @@ function publicSettings(config) {
       roles: config.users.roles,                                     // for the role dropdown
       passwordMinLength: config.users.passwordMinLength,             // shown as a hint on the form
       passwordMaxLength: config.users.passwordMaxLength,             // longest password allowed
+      avatar: config.users.avatar,                                   // the avatar pictures and colours for "My profile"
     },
     content: {
       categories: config.content.categories,                         // for the category dropdown

@@ -8,18 +8,47 @@
   <title>PPDK Learn - Admin Interface</title>
   <!-- An empty tab icon, so the browser does not ask the server for favicon.ico (which does not exist). -->
   <link rel="icon" href="data:,">
+  <!-- The same rounded fonts as the child interface (the page still works without them). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- The shared staff page styles. -->
   <link rel="stylesheet" href="../../shared/dashboard.css">
 </head>
 <body>
-  <!-- Top bar: page title and the two main sections. -->
+  <!-- Top bar: logo, the two main sections, and the logged-in account. -->
   <header class="topbar">
-    <h1>PPDK Learn · Admin Interface</h1>
-    <nav aria-label="Main">
-      <button type="button" data-view="users">User accounts</button>
-      <button type="button" data-view="content">Learning content</button>
-    </nav>
+    <div class="topbar-inner">
+      <!-- The PPDK Learn logo and the name of this interface. -->
+      <a class="brand" href="./">
+        <img src="../../shared/assets/logo-mark.png" alt="">
+        <span>PPDK Learn <small>Admin Interface</small></span>
+      </a>
+      <!-- The two sections (admin.js shows the one that is clicked). -->
+      <nav aria-label="Main">
+        <button type="button" data-view="users">User accounts</button>
+        <button type="button" data-view="content">Learning content</button>
+      </nav>
+      <!-- Who is logged in, and the Log out button (filled in by shared/account.js). -->
+      <div class="account" id="account"></div>
+    </div>
   </header>
+
+  <!-- The blue welcome banner with a greeting, like the child interface. -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="eyebrow">Admin Interface</p>
+        <!-- "Good morning, <name>!" (filled in by shared/account.js). -->
+        <h1 id="greeting">Welcome!</h1>
+        <p>Manage user accounts and the learning content children see.</p>
+      </div>
+      <!-- The PPDK owl (decoration only). -->
+      <img class="hero-owl" src="../../shared/assets/logo-mark.png" alt="">
+    </div>
+    <!-- The wave at the bottom of the banner (decoration only). -->
+    <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 0 480 60 720 30 S 1200 0 1440 30 V60 H0 Z"/></svg>
+  </div>
 
   <main>
     <!-- Section 1: user accounts. -->

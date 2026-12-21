@@ -117,3 +117,39 @@ test('unknown API addresses and broken JSON get a JSON error', async (t) => {
   assert.equal(broken.status, 400);
   assert.ok((await broken.json()).error);
 });
+
+test('My profile: a teacher changes their own name and password; children cannot use it', async (t) => {
+  // Start the server.
+  const { call, passwords } = await start(t);
+  // Logs in and gives back that user's token.
+  const login = async (username, password) => (await (await call('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }),
+  })).json()).token;
+  // Sends JSON with a given user's token.
+  const as = (token, method, path, body) => call(path, {
+    method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body),
+  });
+  // Log in as the teacher Siti.
+  const siti = await login('siti', passwords.siti);
+  // She sees her own account.
+  assert.equal((await (await as(siti, 'GET', '/api/profile')).json()).username, 'siti');
+  // She changes her name and avatar.
+  const saved = await as(siti, 'PUT', '/api/profile', { name: 'Cikgu Siti Aminah', avatar: { icon: 'cat', colour: 'mint' } });
+  assert.equal(saved.status, 200);
+  // The login check (/api/auth/me) now shows the new name and avatar.
+  const me = await (await as(siti, 'GET', '/api/auth/me')).json();
+  assert.equal(me.name, 'Cikgu Siti Aminah');
+  assert.deepEqual(me.avatar, { icon: 'cat', colour: 'mint' });
+  // She cannot make herself an admin here.
+  assert.equal((await as(siti, 'PUT', '/api/profile', { role: 'admin' })).status, 400);
+  // She changes her password with the current one.
+  assert.equal((await as(siti, 'PUT', '/api/profile/password', { currentPassword: passwords.siti, newPassword: 'siti-new-pass-1' })).status, 200);
+  // The old password no longer logs in, and the new one does.
+  assert.equal(await login('siti', passwords.siti), undefined);
+  assert.ok(await login('siti', 'siti-new-pass-1'));
+  // A child account cannot use the staff profile page.
+  const aina = await login('aina', passwords.aina);
+  assert.equal((await as(aina, 'GET', '/api/profile')).status, 403);
+  // Without logging in, it is refused.
+  assert.equal((await call('/api/profile', { headers: { Authorization: 'Bearer nope' } })).status, 401);
+});

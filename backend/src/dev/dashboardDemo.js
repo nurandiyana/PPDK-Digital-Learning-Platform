@@ -16,7 +16,7 @@ const dashboardConfig = require('../config/dashboardConfig');
 const { createStudentsRouter } = require('../modules/students/students');
 const { createProgressRouter } = require('../modules/progress/progress');
 const { createReportRouter } = require('../modules/report/report');
-const { createUsersRouter } = require('../modules/users/users');
+const { createUsersRouter, createProfileRouter } = require('../modules/users/users');
 const { createContentRouter } = require('../modules/content/content');
 const { createSettingsRouter } = require('../modules/settings/settings');
 const { createAuth } = require('../modules/auth/auth');
@@ -66,6 +66,8 @@ function createDemoApp(seed = createDashboardSeed()) {
   app.use('/api/progress', ...staffOnly, createProgressRouter(studentRepo, resultRepo, dashboardConfig));
   app.use('/api/reports', ...staffOnly, createReportRouter(studentRepo, resultRepo, dashboardConfig));
   app.use('/api/users', ...adminOnly, createUsersRouter(userRepo, dashboardConfig, { studentRepo }));
+  // My profile: any logged-in teacher or admin changes their own name, avatar and password.
+  app.use('/api/profile', ...staffOnly, createProfileRouter(userRepo, dashboardConfig, { studentRepo }));
   // Content: any logged-in user may read it (the child interface needs published items); only admin may change it.
   app.use('/api/content', (req, res, next) => (req.method === 'GET'
     ? auth.requireLogin(req, res, next)
