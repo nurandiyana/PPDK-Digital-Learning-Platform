@@ -3,13 +3,28 @@
  * Member 2 (child interface) calls PPDKRunner.start(...) and styles the ppdk-* classes.
  *
  * Flow (matches the Process View): show question -> child answers -> evaluate ->
- * wrong: encouraging feedback and retry (or finish) | right: praise, next question ->
- * summary with points, then onComplete(result).
+ *   right: praise, next question
+ *   wrong (1st try): encouraging feedback, one more try
+ *   wrong (2nd try): show the right answer, then next question (0 points for it)
+ * -> summary with points, then onComplete(result).
+ *
+ * Points (same rules on the server): 10 right first time, 5 right on the second try,
+ * 0 if missed, +2 per right answer for each level above 1, +10 if every question is right.
  */
 (function (root) {
   'use strict';
   var Activities = root.PPDKActivities;
   var Reward = root.PPDKReward;
+
+  var BADGE_NAMES = {
+    'perfect-star': '\uD83C\uDF1F New badge: Perfect Star!',
+    'never-give-up': '\uD83C\uDFC5 New badge: Never Give Up!'
+  };
+
+  // True when a label is only pictures (emoji) with no letters or numbers, e.g. '🍎' but not 'A' or '🥛 Cup'.
+  function isPictureOnly(label) {
+    return /\S/.test(label) && !/[A-Za-z0-9]/.test(label) && label.length <= 12;
+  }
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -33,8 +48,10 @@
   }
 
   /*
-   * options: { studentId, level, onFeedback(evt), onComplete(result), onExit() }
-   * onFeedback is the hook for Member 2's sounds and animations: evt = { correct, activityId, level, question }
+   * options: { studentId, level, maxTries, onFeedback(evt), onComplete(result), onExit() }
+   *   maxTries   tries per question before the answer is shown (default 2)
+   *   onFeedback hook for Member 2's sounds and animations:
+   *              evt = { correct, revealed, activityId, level, question, button }
    * Returns { destroy() }.
    */
   function start(container, activityId, options) {
@@ -43,6 +60,7 @@
     if (!activity) throw new Error('Unknown activity: ' + activityId);
 
     var level = Math.min(Math.max(Number(options.level) || 1, 1), activity.levels);
+    var maxTries = Math.max(1, Number(options.maxTries) || 2);
     var questions = activity.getQuestions(level);
     var stats = questions.map(function () { return { attempts: 0, firstTry: false, solved: false }; });
     var startedAt = new Date();
@@ -53,10 +71,18 @@
     var timer = null;
     var maxLatency = 0;
     var feedbackBox;
+    var buttons = [];
 
     function setFeedback(text, kind) {
       feedbackBox.textContent = text;
       feedbackBox.className = 'ppdk-feedback ppdk-feedback--' + kind;
+    }
+
+    function next(delay) {
+      timer = setTimeout(function () {
+        index += 1;
+        if (index >= questions.length) end(); else render();
+      }, delay);
     }
 
     function render() {
@@ -65,14 +91,17 @@
       var wrap = el('section', 'ppdk-activity');
       wrap.setAttribute('aria-live', 'polite');
       wrap.appendChild(el('p', 'ppdk-progress', 'Question ' + (index + 1) + ' of ' + questions.length));
-      var prompt = el('h2', 'ppdk-prompt', q.prompt);
-      wrap.appendChild(prompt);
+      wrap.appendChild(el('h2', 'ppdk-prompt', q.prompt));
       if (q.visual) wrap.appendChild(el('div', 'ppdk-visual', q.visual));
       var grid = el('div', 'ppdk-options');
+      buttons = [];
       q.options.forEach(function (option) {
         var button = el('button', 'ppdk-option', option.label);
+        if (isPictureOnly(option.label)) button.classList.add('ppdk-option--picture');
         button.type = 'button';
+        button.setAttribute('data-option-id', option.id);
         button.addEventListener('click', function (evt) { choose(button, option, evt); });
+        buttons.push(button);
         grid.appendChild(button);
       });
       wrap.appendChild(grid);
@@ -93,6 +122,8 @@
       var s = stats[index];
       s.attempts += 1;
       var correct = activity.checkAnswer(q, option.id) === true;
+      var revealed = false;
+
       if (correct) {
         s.solved = true;
         s.firstTry = s.attempts === 1;
@@ -102,20 +133,31 @@
       } else {
         button.classList.add('is-wrong');
         button.disabled = true;
-        setFeedback('Nice try! Let\u2019s try again.', 'retry');
+        if (s.attempts < maxTries) {
+          setFeedback('Nice try! Try once more.', 'retry');
+        } else {
+          // Out of tries: show the right answer, then move on.
+          revealed = true;
+          locked = true;
+          var answer = q.options.filter(function (o) { return o.id === q.answerId; })[0];
+          buttons.forEach(function (b) {
+            if (b.getAttribute('data-option-id') === q.answerId) b.classList.add('is-correct', 'is-revealed');
+            else b.disabled = true;
+          });
+          setFeedback('The answer is ' + answer.label + '. Let\u2019s try the next one!', 'reveal');
+          speak('The answer is ' + answer.label);
+        }
       }
+
       // Feedback is applied synchronously above. Measure how long it took after the tap.
       var latency = performance.now() - (evt && evt.timeStamp ? evt.timeStamp : performance.now());
       if (isFinite(latency) && latency >= 0) maxLatency = Math.max(maxLatency, Math.round(latency * 10) / 10);
       if (typeof options.onFeedback === 'function') {
-        options.onFeedback({ correct: correct, activityId: activityId, level: level, question: q });
+        options.onFeedback({ correct: correct, revealed: revealed, activityId: activityId, level: level, question: q, button: button });
       }
-      if (correct) {
-        timer = setTimeout(function () {
-          index += 1;
-          if (index >= questions.length) end(); else render();
-        }, 1000);
-      }
+
+      if (correct) next(1000);
+      else if (revealed) next(2500);
     }
 
     function buildResult() {
@@ -147,13 +189,18 @@
       if (finished) return;
       finished = true;
       clearTimeout(timer);
+      var reachedEnd = index >= questions.length;
       var result = buildResult();
+      var heading = reachedEnd ? 'All done! Great job!' : 'Good effort!';
       container.innerHTML = '';
       var wrap = el('section', 'ppdk-summary');
-      wrap.appendChild(el('h2', 'ppdk-prompt', result.completed ? 'All done! Great job!' : 'Good effort!'));
+      wrap.appendChild(el('h2', 'ppdk-prompt', heading));
       wrap.appendChild(el('div', 'ppdk-visual', '\u2B50 ' + result.points));
       wrap.appendChild(el('p', 'ppdk-feedback ppdk-feedback--correct', 'You earned ' + result.points + ' points'));
-      if (result.badges.length) wrap.appendChild(el('p', 'ppdk-badges', 'Badges: ' + result.badges.join(', ')));
+      wrap.appendChild(el('p', 'ppdk-score', 'You got ' + result.solved + ' out of ' + result.totalQuestions + ' right'));
+      result.badges.forEach(function (id) {
+        wrap.appendChild(el('p', 'ppdk-badges', BADGE_NAMES[id] || id));
+      });
       var again = el('button', 'ppdk-option', 'Play again');
       again.type = 'button';
       again.addEventListener('click', function () { start(container, activityId, options); });
@@ -165,7 +212,7 @@
         wrap.appendChild(back);
       }
       container.appendChild(wrap);
-      speak(result.completed ? 'All done! Great job!' : 'Good effort!');
+      speak(heading);
       if (typeof options.onComplete === 'function') options.onComplete(result);
     }
 

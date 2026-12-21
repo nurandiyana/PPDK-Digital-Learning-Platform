@@ -1,4 +1,4 @@
-/* Basic touch-friendly styles for the activity runner. Member 2 may restyle these classes. */
+/* Basic touch-friendly styles for the activity runner. Member 2's activity-theme.css restyles these classes. */
 .ppdk-activity, .ppdk-summary { max-width: 720px; margin: 0 auto; padding: 16px; text-align: center; font-family: system-ui, sans-serif; }
 .ppdk-progress { color: #555; font-size: 1rem; margin: 0 0 8px; }
 .ppdk-prompt { font-size: 2rem; margin: 8px 0 16px; }
@@ -8,8 +8,16 @@
 .ppdk-option:active { transform: scale(0.97); }
 .ppdk-option.is-correct { background: #2e7d32; border-color: #2e7d32; color: #fff; }
 .ppdk-option.is-wrong { background: #eceff1; border-color: #b0bec5; color: #78909c; }
+.ppdk-option:disabled { cursor: default; }
+.ppdk-activity .ppdk-option.ppdk-option--picture { font-size: 3.5rem; line-height: 1; }
+/* The right answer shown after two wrong tries: gently pulses so the child notices it. */
+.ppdk-activity .ppdk-option.is-revealed { animation: ppdk-pulse 0.9s ease-in-out 2; }
+@keyframes ppdk-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .ppdk-activity .ppdk-option.is-revealed { animation: none; } }
 .ppdk-feedback { font-size: 1.6rem; min-height: 2.4rem; margin: 16px 0; font-weight: 600; }
 .ppdk-feedback--correct { color: #2e7d32; }
 .ppdk-feedback--retry { color: #b26a00; }
+.ppdk-feedback--reveal { color: #1f6f8b; }
+.ppdk-score { font-size: 1.3rem; font-weight: 600; margin: 4px 0 12px; }
 .ppdk-finish { margin-top: 12px; min-height: 56px; padding: 0 28px; font-size: 1.2rem; border: 2px solid #90a4ae; border-radius: 14px; background: #fff; color: #455a64; cursor: pointer; }
-.ppdk-badges { font-size: 1.3rem; }
+.ppdk-badges { font-size: 1.3rem; font-weight: 600; }
