@@ -44,6 +44,13 @@ const dashboardConfig = {
     usernamePattern: /^[a-z0-9._-]{3,30}$/,   // 3-30 lowercase letters, digits, dot, underscore or hyphen
     passwordMinLength: 8,                     // shortest password allowed
     passwordMaxLength: 128,                   // longest password allowed (stops huge inputs slowing the hashing)
+    // The avatars a teacher or admin can pick in "My profile": a picture (or the first letter of
+    // their name) on a background colour. Adding a picture or colour only needs a line here.
+    avatar: {
+      icons: { letter: '', owl: '🦉', cat: '🐱', turtle: '🐢', fish: '🐠', butterfly: '🦋', star: '⭐', flower: '🌼', rocket: '🚀', books: '📚' },
+      colours: { sun: '#ffd166', sky: '#a5d8ff', mint: '#b2f2bb', violet: '#d0bfff', peach: '#ffc9b5', teal: '#99e9f2' },
+      default: { icon: 'letter', colour: 'sun' },   // used until the user picks their own
+    },
   },
 
   // Learning content managed by the admin (Admin Interface: "Manage Activity Content").

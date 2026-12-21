@@ -13,6 +13,8 @@
 import { api, apiUrl, queryString } from '../../services/apiClient.js';
 // The shared page helpers.
 import { el, replace, showMessage, withFeedback, formatDate, percent, label, select, table, stat } from '../../shared/ui.js';
+// The logged-in account: greeting, name and the Log out button.
+import { setupAccount } from '../../shared/account.js';
 
 // The dashboard settings from the server (difficulty levels, sensory settings...).
 let settings;
@@ -455,6 +457,10 @@ function renderReport(report, params) {
 async function init() {
   // Try to load everything.
   try {
+    // Show who is logged in and the Log out button; stop if this page is not for their role.
+    const user = await setupAccount({ slot: document.getElementById('account'), greeting: document.getElementById('greeting'), allowedRoles: ['teacher', 'admin'] });
+    // Not logged in, or the wrong role: account.js has already dealt with it.
+    if (!user) return;
     // Load the settings first, because the forms are built from them.
     settings = await api('GET', '/settings');
     // Set up the add-student form.

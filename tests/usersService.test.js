@@ -159,3 +159,78 @@ test('adding a new role only needs a change in the config', () => {
   // The new role is accepted.
   assert.equal(service.addUser({ ...teacher, role: 'therapist' }).ok, true);
 });
+
+test('My profile: a user can change their own name and avatar, but nothing else', () => {
+  // Fresh service with one teacher.
+  const { service } = setup();
+  // Add the teacher and keep their id.
+  const { id } = service.addUser(teacher).data;
+  // Change the name and pick an avatar.
+  const res = service.updateOwnProfile(id, { name: '  Cikgu Siti Aminah ', avatar: { icon: 'owl', colour: 'sky' } });
+  // It worked.
+  assert.equal(res.ok, true);
+  // The name was saved without the extra spaces.
+  assert.equal(res.data.name, 'Cikgu Siti Aminah');
+  // The avatar was saved.
+  assert.deepEqual(res.data.avatar, { icon: 'owl', colour: 'sky' });
+  // The password hash is never sent back.
+  assert.equal(res.data.passwordHash, undefined);
+  // Trying to change the role here is refused, so nobody can make themselves an admin.
+  const promote = service.updateOwnProfile(id, { name: 'Siti', role: 'admin' });
+  // Refused with 400, naming the field.
+  assert.equal(promote.ok, false);
+  assert.equal(promote.status, 400);
+  assert.match(promote.error, /role/);
+  // The role did not change.
+  assert.equal(service.getUser(id).data.role, 'teacher');
+  // An empty name is refused, with the same rule the admin form uses.
+  assert.equal(service.updateOwnProfile(id, { name: '   ' }).status, 400);
+  // An unknown account is "not found".
+  assert.equal(service.updateOwnProfile('nobody', { name: 'X' }).status, 404);
+});
+
+test('My profile: the avatar must be a picture and colour from the config, and new ones only need the config', () => {
+  // Fresh service with one teacher.
+  const { service, userRepo } = setup();
+  // Add the teacher and keep their id.
+  const { id } = service.addUser(teacher).data;
+  // A picture that is not in the config is refused, and the error lists the allowed ones.
+  const bad = service.updateOwnProfile(id, { avatar: { icon: 'dragon-test-only', colour: 'sun' } });
+  assert.equal(bad.status, 400);
+  assert.match(bad.error, /avatar icon must be one of/);
+  // A colour that is not in the config is refused too.
+  assert.equal(service.updateOwnProfile(id, { avatar: { icon: 'owl', colour: 'not-a-colour' } }).status, 400);
+  // A name that only looks like a property of every object is not accepted as a picture.
+  assert.equal(service.updateOwnProfile(id, { avatar: { icon: 'toString', colour: 'sun' } }).status, 400);
+  // Add a test-only picture to a copy of the config: no change to the service is needed.
+  const config = structuredClone(dashboardConfig);
+  // The new picture.
+  config.users.avatar.icons['dragon-test-only'] = '🐉';
+  // A service using the changed config, on the same store.
+  const changed = createUsersService(userRepo, config);
+  // Now the new picture is accepted.
+  assert.equal(changed.updateOwnProfile(id, { avatar: { icon: 'dragon-test-only', colour: 'sun' } }).ok, true);
+});
+
+test('My profile: changing your own password needs the current password', () => {
+  // Fresh service with one teacher.
+  const { service, userRepo } = setup();
+  // Add the teacher and keep their id.
+  const { id } = service.addUser(teacher).data;
+  // The wrong current password is refused.
+  const wrong = service.changeOwnPassword(id, { currentPassword: 'not-my-password', newPassword: 'brand-new-pass' });
+  assert.equal(wrong.status, 400);
+  assert.match(wrong.error, /current password/);
+  // A new password that is too short is refused with the length rule.
+  const short = service.changeOwnPassword(id, { currentPassword: teacher.password, newPassword: 'abc' });
+  assert.equal(short.status, 400);
+  assert.match(short.error, /password must be/);
+  // The same password again is refused.
+  assert.equal(service.changeOwnPassword(id, { currentPassword: teacher.password, newPassword: teacher.password }).status, 400);
+  // The right current password and a good new one work.
+  const res = service.changeOwnPassword(id, { currentPassword: teacher.password, newPassword: 'brand-new-pass' });
+  assert.equal(res.ok, true);
+  // The stored hash now matches the new password and not the old one.
+  assert.equal(verifyPassword('brand-new-pass', userRepo.get(id).passwordHash), true);
+  assert.equal(verifyPassword(teacher.password, userRepo.get(id).passwordHash), false);
+});

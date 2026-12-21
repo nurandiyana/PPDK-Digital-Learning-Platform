@@ -128,3 +128,19 @@ export function setupNavigation(onShow) {
   // Give back the function so the page can choose the first section.
   return show;
 }
+
+// Makes a round avatar for a user: their chosen picture (or first letter) on their chosen colour.
+// avatarSettings = the avatar pictures and colours from the config (via /api/settings).
+// The picture and colour come from the config only, never from text a user typed.
+export function avatarElement(user, avatarSettings, extraClass = '') {
+  // The user's choice, or the default until they pick one.
+  const choice = user.avatar || avatarSettings.default;
+  // The picture for that choice ('' means "use the first letter").
+  const picture = avatarSettings.icons[choice.icon] || '';
+  // The colour for that choice (the default colour if it is unknown).
+  const colour = avatarSettings.colours[choice.colour] || avatarSettings.colours[avatarSettings.default.colour];
+  // The first letter of the name.
+  const initial = (user.name || '?').trim().charAt(0).toUpperCase();
+  // The round avatar (decoration only: the name is always shown next to it).
+  return el('span', { class: `avatar ${extraClass}`.trim(), style: `background: ${colour}`, 'aria-hidden': 'true' }, picture || initial);
+}

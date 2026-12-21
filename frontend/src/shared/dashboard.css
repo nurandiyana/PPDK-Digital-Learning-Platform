@@ -1,17 +1,28 @@
-/* Styles shared by the Teacher Dashboard and the Admin Interface (staff pages, not the child pages). */
+/* Styles shared by the Teacher Dashboard and the Admin Interface (staff pages, not the child pages).
+   The look follows the child interface (Member 2): ocean-blue top bar and banner, a warm cream
+   background, rounded white cards, pill-shaped buttons and the same rounded fonts. */
 
-/* Colours and sizes used everywhere, kept in one place. */
+/* Colours and sizes used everywhere, kept in one place (the same family as child.css). */
 :root {
-  --bg: #f6f7fb;          /* page background */
-  --panel: #ffffff;       /* card background */
-  --text: #1f2430;        /* main text */
-  --muted: #5d6475;       /* less important text */
-  --line: #dde1ea;        /* borders */
-  --accent: #3b5bdb;      /* buttons and highlights */
-  --accent-soft: #e8edff; /* light highlight */
-  --ok: #1e7b46;          /* success messages */
-  --error: #b42318;       /* error messages */
-  --radius: 10px;         /* rounded corners */
+  --bg: #fff6e3;            /* warm cream page background */
+  --panel: #ffffff;         /* card background */
+  --text: #0b2545;          /* main text (deep navy) */
+  --muted: #4a607f;         /* less important text */
+  --line: #eadfc8;          /* borders on the cream background */
+  --line-soft: #e6edf3;     /* borders inside white cards */
+  --accent: #0a79b3;        /* ocean blue: buttons, links, highlights */
+  --accent-dark: #075c8a;   /* darker blue for hover */
+  --accent-soft: #dcf2f8;   /* light blue highlight */
+  --deep: #082f57;          /* deepest blue (text on white buttons in the top bar) */
+  --sun: #ffd166;           /* cheerful yellow (small headings in the banner, avatar) */
+  --ok: #12804f;            /* success messages */
+  --ok-soft: #d9f5e6;       /* light green background */
+  --error: #b3261e;         /* error messages */
+  --error-soft: #fdecea;    /* light red background */
+  --radius: 1.25rem;        /* rounded corners of cards */
+  --shadow: 0 2px 4px rgba(11, 37, 69, .05), 0 12px 30px rgba(11, 37, 69, .1); /* soft card shadow */
+  --heading: Fredoka, Nunito, "Segoe UI", Verdana, system-ui, sans-serif;     /* rounded heading font */
+  --body: Nunito, "Segoe UI", Verdana, system-ui, sans-serif;                 /* friendly body font */
 }
 
 /* Use the full width calculation that includes padding and borders. */
@@ -23,160 +34,387 @@
 /* Page font, colours and spacing. */
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--body);
   font-size: 16px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* The top bar with the page title and navigation. */
-.topbar {
+/* Headings use the rounded font, like the child interface. */
+h1, h2, h3, .brand { font-family: var(--heading); }
+
+/* ---------- Top bar ---------- */
+
+/* The ocean-blue bar at the top, which stays visible when scrolling. */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--accent); color: #fff; }
+
+/* The bar's content: logo, navigation, account. */
+.topbar-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 14px 24px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  gap: 10px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 24px;
 }
 
-/* The page title in the top bar. */
-.topbar h1 { margin: 0; font-size: 1.25rem; }
+/* The logo and interface name. */
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.3rem; font-weight: 700; line-height: 1.1; }
 
-/* The navigation buttons. */
-.topbar nav { display: flex; gap: 8px; }
+/* The owl logo, cut into a circle (the picture has a white square around it) with a white ring. */
+.brand img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
 
-/* A navigation button or link. */
+/* "Teacher Dashboard" / "Admin Interface" under "PPDK Learn". */
+.brand small { display: block; font-family: var(--body); font-size: .8rem; font-weight: 700; opacity: .9; }
+
+/* The navigation links/buttons, in a row. */
+.topbar nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* A navigation link or button: a see-through white pill. */
 .topbar nav button, .topbar nav a {
   font: inherit;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid transparent;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, .45);
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The navigation button or link of the page being shown. */
-.topbar nav button[aria-current="page"], .topbar nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+/* Hovering a navigation pill. */
+.topbar nav button:hover, .topbar nav a:hover { background: rgba(255, 255, 255, .26); border-color: #fff; }
+
+/* The navigation pill of the page being shown: solid white with deep-blue text. */
+.topbar nav button[aria-current="page"], .topbar nav a[aria-current="page"] { background: #fff; border-color: #fff; color: var(--deep); }
+
+/* The logged-in account, pushed to the right end of the bar. */
+.account { margin-left: auto; }
+
+/* The account button and its menu, kept together so the menu sits under the button. */
+.account-wrap { position: relative; }
+
+/* The account button: avatar, name and role, with no box until hovered. */
+.topbar .account-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 4px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  box-shadow: none;
+}
+
+/* Hovering the account button, or while its menu is open: a soft see-through pill. */
+.topbar .account-button:hover, .topbar .account-button[aria-expanded="true"] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
+
+/* The round avatar with the user's first letter. */
+.avatar { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sun); color: var(--deep); font-family: var(--heading); font-weight: 700; font-size: 1.1rem; flex: none; }
+
+/* The user's name with the role under it. */
+.who { display: flex; flex-direction: column; line-height: 1.15; }
+.who small { font-size: .8rem; font-weight: 700; opacity: .9; }
+
+/* The small arrow; it turns over while the menu is open. */
+.caret { font-size: .8rem; transition: transform .15s; }
+.account-button[aria-expanded="true"] .caret { transform: rotate(180deg); }
+
+/* The menu under the account button: a small white card. */
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  min-width: 230px;
+  padding: 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(11, 37, 69, .25);
+}
+
+/* Who is logged in, at the top of the menu. */
+.account-menu-who { display: flex; flex-direction: column; margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); line-height: 1.3; }
+.account-menu-who small { color: var(--muted); font-weight: 700; }
+
+/* The Log out button fills the width of the menu. */
+.account-menu button { width: 100%; }
+
+/* On narrow screens the account button only shows the avatar, to keep the bar short. */
+@media (max-width: 760px) { .account-button .who, .account-button .caret { display: none; } .topbar .account-button { padding: 2px; } }
+
+/* A yellow focus outline in the blue bar and banner, so it shows up on blue. */
+.topbar :focus-visible, .hero :focus-visible { outline-color: var(--sun); }
+
+/* ---------- Welcome banner ---------- */
+
+/* The ocean-blue banner under the top bar, fading to a lighter blue (like the child interface). */
+.hero { position: relative; color: #fff; background: linear-gradient(180deg, var(--accent) 0%, #0b8fb8 60%, #14a3c7 100%); overflow: hidden; }
+
+/* A few soft "bubbles" in the banner (decoration only). */
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); }
+.hero::before { width: 46px; height: 46px; left: 58%; top: 22px; }
+.hero::after { width: 22px; height: 22px; left: 46%; top: 96px; }
+
+/* The banner's content: the greeting on the left, the owl on the right. */
+.hero-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1200px; margin: 0 auto; padding: 22px 24px 42px; }
+
+/* The small yellow line above the greeting, e.g. "TEACHER DASHBOARD". */
+.eyebrow { margin: 0 0 4px; color: var(--sun); font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+
+/* The big greeting, e.g. "Good evening, Cikgu Siti!". */
+.hero h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.15; text-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+
+/* The line under the greeting. */
+.hero p { margin: 0; font-weight: 700; }
+
+/* The owl on the right of the banner: a round "sticker" with a white ring, gently floating. */
+.hero-owl { height: 112px; width: 112px; object-fit: cover; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 10px 24px rgba(8, 47, 87, .3); animation: float 4s ease-in-out infinite; }
+
+/* The floating movement: up a little and back. */
+@keyframes float { 50% { transform: translateY(-8px); } }
+
+/* No floating for people who asked their computer for less movement. */
+@media (prefers-reduced-motion: reduce) { .hero-owl { animation: none; } }
+
+/* The cream wave at the bottom of the banner, joining it to the page. */
+.wave { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34px; fill: var(--bg); }
+
+/* On small screens: hide the owl and the bubbles, and make the greeting smaller. */
+@media (max-width: 640px) { .hero-owl, .hero::before, .hero::after { display: none; } .hero h1 { font-size: 1.5rem; } }
+
+/* ---------- Page content ---------- */
 
 /* The main area of the page. */
-main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+main { padding: 8px 24px 32px; max-width: 1200px; margin: 0 auto; }
 
 /* Section headings. */
-h2 { margin: 0 0 12px; font-size: 1.15rem; }
-h3 { margin: 20px 0 8px; font-size: 1rem; }
+h2 { margin: 0 0 14px; font-size: 1.3rem; font-weight: 600; color: var(--text); }
+h3 { margin: 22px 0 10px; font-size: 1.05rem; font-weight: 600; }
 
-/* A white card that groups related things. */
+/* A white rounded card that groups related things. */
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
 }
 
 /* A narrower card, for short forms such as "Add a student". */
 .card.narrow { max-width: 720px; }
 
+/* A notice card (e.g. "This page is not for your account"). */
+.card.notice { max-width: 640px; margin: 12px auto; text-align: center; }
+.card.notice .actions { justify-content: center; }
+
 /* The "Back to students" link above a student's page. */
-.back-link { display: inline-block; margin-bottom: 10px; color: var(--accent); text-decoration: none; }
+.back-link { display: inline-block; margin-bottom: 10px; color: var(--accent); font-weight: 800; text-decoration: none; }
 .back-link:hover { text-decoration: underline; }
 
 /* Links inside tables (e.g. student names). */
-td a:not(.button) { color: var(--accent); font-weight: 600; text-decoration: none; }
+td a:not(.button) { color: var(--accent); font-weight: 800; text-decoration: none; }
 td a:not(.button):hover { text-decoration: underline; }
 
+/* ---------- Forms ---------- */
+
 /* Forms: labels above their inputs, in a grid that wraps. */
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-items: end; }
 
 /* A label with its input under it. */
-label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--muted); }
 
 /* A label with a checkbox next to its text. */
 label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 
-/* Text boxes, dropdowns and text areas. */
-input, select, textarea {
+/* Checkboxes and sliders in the blue colour. */
+input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
+
+/* Bigger checkboxes, easier to click. */
+input[type="checkbox"] { width: 20px; height: 20px; }
+
+/* Text boxes, dropdowns and text areas: rounded, with a soft border. */
+input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, textarea {
   font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border: 2px solid var(--line-soft);
+  border-radius: 12px;
   background: #fff;
   color: var(--text);
+  transition: border-color .15s;
 }
 
+/* The box being typed in gets a blue border. */
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
 /* Template data is code, so use a fixed-width font. */
-textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; font-weight: 400; }
 
 /* A clear outline for whatever the keyboard is on. */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* Buttons. */
+/* ---------- Buttons ---------- */
+
+/* Buttons: blue pills with a soft shadow. */
 button, .button {
   font: inherit;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
+  font-weight: 800;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
   background: var(--accent);
   color: #fff;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
+  box-shadow: 0 4px 12px rgba(10, 121, 179, .22);
+  transition: background .15s, transform .1s;
 }
 
-/* Less important buttons. */
-button.secondary, .button.secondary { background: #fff; color: var(--accent); }
+/* Hovering a button makes it a little darker. */
+button:hover, .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+/* A small "press" when clicked. */
+button:active, .button:active { transform: scale(.97); }
+
+/* Less important buttons: white with a blue border. */
+button.secondary, .button.secondary { background: #fff; color: var(--accent); box-shadow: none; }
+button.secondary:hover, .button.secondary:hover { background: var(--accent-soft); color: var(--accent-dark); }
 
 /* Buttons that cannot be used right now. */
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* The top-bar buttons keep their own see-through style (no shadow). */
+.topbar button { box-shadow: none; }
 
 /* A row of buttons. */
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
 
 /* A row of buttons inside a table cell, with no space above. */
 .actions.tight { margin-top: 0; }
 
 /* Smaller buttons inside table cells. */
-td .button { padding: 4px 10px; font-size: 0.9rem; }
+td .button, td button { padding: 4px 12px; font-size: .88rem; box-shadow: none; }
 
-/* Tabs inside a card (Profile / Sensory / Progress). Each tab is a link with its own address. */
-.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
-.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* ---------- Tabs ---------- */
 
-/* A row of stat boxes. */
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+/* Tabs inside a card (Profile / Sensory / Progress): pills in a soft blue track. Each tab is a link. */
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; margin-bottom: 18px; background: var(--accent-soft); border-radius: 999px; }
+.tabs a { padding: 7px 16px; border-radius: 999px; color: var(--accent-dark); font-weight: 800; text-decoration: none; }
+.tabs a:hover { background: rgba(255, 255, 255, .6); }
+.tabs a[aria-selected="true"] { background: var(--accent); color: #fff; }
 
-/* One stat box: big number, small title. */
-.stat { background: var(--bg); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; }
-.stat strong { font-size: 1.4rem; }
-.stat span { color: var(--muted); font-size: 0.85rem; }
+/* ---------- Stat tiles ---------- */
+
+/* A row of stat tiles. */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 12px; }
+
+/* One stat tile: big number, small title, in a cheerful colour. */
+.stat { --tint: #dcebff; --tint-ink: #1553b3; background: var(--tint); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; }
+.stat strong { font-family: var(--heading); font-size: 1.45rem; font-weight: 600; color: var(--tint-ink); line-height: 1.2; }
+.stat span { color: var(--muted); font-size: .85rem; font-weight: 700; }
+
+/* Each tile in the row gets the next colour of the child interface's palette. */
+.stat:nth-child(5n+2) { --tint: #d6f7e7; --tint-ink: #0c6a42; } /* mint */
+.stat:nth-child(5n+3) { --tint: #e9e3ff; --tint-ink: #4b32b3; } /* violet */
+.stat:nth-child(5n+4) { --tint: #ffefc7; --tint-ink: #7d4b00; } /* amber */
+.stat:nth-child(5n+5) { --tint: #d3f2f5; --tint-ink: #0a5f6b; } /* teal */
+
+/* ---------- Tables ---------- */
 
 /* Tables. */
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .95rem; }
+
+/* Table cells. */
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+
+/* The header row: light blue with rounded ends. */
+th { background: #eef7fb; color: var(--accent-dark); font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 0; }
+th:first-child { border-radius: 12px 0 0 12px; }
+th:last-child { border-radius: 0 12px 12px 0; }
+
+/* A row lights up a little under the mouse. */
+tbody tr:hover td { background: #fffaf0; }
 
 /* Let wide tables scroll sideways on small screens. */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+
+/* ---------- Badges, messages, dialog ---------- */
 
 /* Small coloured labels, e.g. for status or role. */
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; background: var(--bg); border: 1px solid var(--line); }
-.badge.published, .badge.active { background: #e6f4ea; border-color: #a6d9b6; color: var(--ok); }
-.badge.draft { background: #fff7e0; border-color: #f0d58a; color: #7a5a00; }
-.badge.retired, .badge.inactive { background: #f1f1f4; color: var(--muted); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid transparent; }
+.badge.published, .badge.active { background: var(--ok-soft); color: var(--ok); }
+.badge.draft { background: #fff0c9; color: #7a4800; }
+.badge.retired, .badge.inactive { background: #eef0f4; color: var(--muted); }
 
 /* Messages after saving. */
-.message { margin: 0; font-size: 0.9rem; }
+.message { margin: 0; font-size: .9rem; font-weight: 700; }
 .message.ok { color: var(--ok); }
 .message.error { color: var(--error); }
 
-/* Text shown when a list is empty. */
-.empty, .hint { color: var(--muted); font-size: 0.9rem; }
+/* Text shown when a list is empty, and small help text. */
+.empty, .hint { color: var(--muted); font-size: .9rem; }
 
 /* The pop-up box for resetting a password. */
-dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; max-width: 360px; width: 100%; }
-dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; max-width: 380px; width: 100%; box-shadow: var(--shadow); color: var(--text); }
+dialog::backdrop { background: rgba(8, 47, 87, .35); }
+
+/* ---------- Account menu: "My profile" ---------- */
+
+/* "My profile" in the account menu: a plain full-width row above Log out. */
+.account-menu .menu-item { margin-bottom: 8px; background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-dark); box-shadow: none; }
+.account-menu .menu-item:hover { background: #c7e9f3; border-color: #c7e9f3; }
+
+/* ---------- My profile pop-up ---------- */
+
+/* The pop-up box: wider than the password box, and scrolls if the screen is short. */
+dialog.profile-dialog { max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 26px; }
+
+/* The × button in the top right corner. */
+.profile-dialog .close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; padding: 0; font-size: 1.4rem; line-height: 1; background: #fff; color: var(--muted); border-color: var(--line-soft); box-shadow: none; }
+.profile-dialog .close:hover { background: var(--accent-soft); color: var(--accent-dark); }
+
+/* The big avatar, the name and the account details, side by side. */
+.profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding-right: 40px; }
+.profile-head h2 { margin: 0; }
+
+/* "MY PROFILE" in small blue capitals above the name. */
+.eyebrow-dark { margin: 0; color: var(--accent); font-weight: 800; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+
+/* The big avatar used as a live preview. */
+.avatar.avatar-large { width: 76px; height: 76px; font-size: 2.2rem; box-shadow: 0 6px 16px rgba(11, 37, 69, .18); }
+
+/* Each form in the box, with a line between them. */
+.profile-section { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.profile-section + .profile-section { margin-top: 18px; }
+.profile-section h3 { margin: 0; }
+
+/* A group of round choices (Picture, Colour). */
+.choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choices legend { padding: 0; margin-bottom: 8px; font-size: .9rem; font-weight: 700; color: var(--muted); }
+
+/* One choice: the label holds the hidden radio button and the round tile. */
+label.choice { position: relative; display: inline-block; cursor: pointer; }
+
+/* The real radio button: invisible but still there for the keyboard and screen readers. */
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* The round tile that is shown. */
+.choice-tile { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft); border: 3px solid transparent; font-family: var(--heading); font-size: 1.4rem; font-weight: 700; color: var(--deep); transition: transform .1s; }
+.choice:hover .choice-tile { transform: scale(1.08); }
+
+/* The chosen tile gets a blue ring and a tick-like shadow. */
+.choice input:checked + .choice-tile { border-color: var(--accent); box-shadow: 0 0 0 3px #fff inset; }
+
+/* The keyboard outline goes on the tile, because the radio itself is invisible. */
+.choice input:focus-visible + .choice-tile { outline: 3px solid var(--accent); outline-offset: 2px; }

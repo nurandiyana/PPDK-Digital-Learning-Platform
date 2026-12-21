@@ -88,14 +88,21 @@ test('the config file depends on nothing, so every rule has one source', () => {
 });
 
 test('the dashboard pages talk to the server only through apiClient', () => {
-  // The two page scripts.
-  for (const file of ['frontend/src/interfaces/teacher/teacher.js', 'frontend/src/interfaces/admin/admin.js']) {
+  // The two page scripts, and the shared account and profile scripts, each with its path to apiClient.
+  const pages = {
+    'frontend/src/interfaces/teacher/teacher.js': '../../services/apiClient.js',
+    'frontend/src/interfaces/admin/admin.js': '../../services/apiClient.js',
+    'frontend/src/shared/account.js': '../services/apiClient.js',
+    'frontend/src/shared/profile.js': '../services/apiClient.js',
+  };
+  // Check each one.
+  for (const [file, apiClientPath] of Object.entries(pages)) {
     // The page's text.
     const text = read(file);
-    // No direct fetch() calls (adding the login token later then needs only apiClient.js).
+    // No direct fetch() calls (so the login token is added in one place: apiClient.js).
     assert.ok(!/\bfetch\(/.test(text), `${file} must use apiClient instead of fetch`);
     // It does use apiClient.
-    assert.ok(dependencies(file).includes('../../services/apiClient.js'), `${file} must load apiClient`);
+    assert.ok(dependencies(file).includes(apiClientPath), `${file} must load apiClient`);
     // No innerHTML: server text is always added as plain text (see shared/ui.js).
     assert.ok(!/innerHTML/.test(text), `${file} must not use innerHTML`);
   }
