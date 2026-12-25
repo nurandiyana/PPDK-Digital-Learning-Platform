@@ -41,6 +41,10 @@ const STR = {
     footer: 'PPDK Digital Learning Platform · Prototype',
     soundOn: 'Sound on', soundOff: 'Sound off', play: 'Play',
     online: 'Online', offline: 'Offline',
+    star: 'star', stars: 'stars', point: 'point', points: 'points', done: 'Completed',
+    progress: (d, n) => `${d} of ${n} activities completed`,
+    friendsTitle: 'My animal friends', friendsSub: 'Finish an activity to meet a new friend', locked: 'Play to unlock',
+    reset: 'Reset my progress', resetConfirm: 'Reset all stars and points on this device?',
     morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', friend: 'friend', owlLabel: 'PPDK Learn owl'
   },
   ms: {
@@ -51,12 +55,17 @@ const STR = {
     footer: 'Platform Pembelajaran Digital PPDK · Prototaip',
     soundOn: 'Bunyi hidup', soundOff: 'Bunyi mati', play: 'Main',
     online: 'Dalam talian', offline: 'Luar talian',
+    star: 'bintang', stars: 'bintang', point: 'mata', points: 'mata', done: 'Selesai',
+    progress: (d, n) => `${d} daripada ${n} aktiviti selesai`,
+    friendsTitle: 'Kawan haiwan saya', friendsSub: 'Habiskan satu aktiviti untuk berjumpa kawan baru', locked: 'Main untuk buka',
+    reset: 'Set semula kemajuan saya', resetConfirm: 'Set semula semua bintang dan mata pada peranti ini?',
     morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat malam', friend: 'kawan', owlLabel: 'Burung hantu PPDK Learn'
   }
 };
 let lang = 'en';
 const t = (key) => (STR[lang] && STR[lang][key]) ?? STR.en[key];
 const tx = (obj) => obj[lang] || obj.en;
+const tf = (key, ...args) => t(key)(...args);
 
 /* ------------------------------------------------------------------ *
  * Icons and mascot
@@ -66,7 +75,11 @@ const ICONS = {
   'volume-off': '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
   sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
-  'arrow-right': '<path d="M5 12h14M12 5l7 7-7 7"/>'
+  'arrow-right': '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 const $ = (id) => document.getElementById(id);
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
@@ -105,22 +118,56 @@ function owlReact(host, state) {
 let soundOn = true;
 const FB = window.PPDKFeedback || { play() {}, unlock() {} }; // feedback.js (same folder)
 
+const starRow = (n) => `<span class="mini-stars" role="img" aria-label="${n} / 3 ${t('stars')}">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : 'off'}">\u2605</span>`).join('')}</span>`;
+const art = window.PPDKArt || { cat: () => '', friend: () => '' };
+const KIDS = window.PPDKChild || { load: () => ({ points: 0, done: {} }), save() {}, FRIENDS: {} };
+
 function renderHome() {
+  const progress = KIDS.load();
+  const stars = Object.values(progress.done).reduce((a, b) => a + b, 0);
+  const doneCount = CATEGORIES.filter((c) => progress.done[c.id]).length;
+  $('points').textContent = progress.points || 0;
+  $('stars').textContent = stars;
+  $('starsWord').textContent = stars === 1 ? t('star') : t('stars');
+  $('pointsWord').textContent = progress.points === 1 ? t('point') : t('points');
+  $('progress').max = CATEGORIES.length;
+  $('progress').value = doneCount;
+  $('progressLabel').textContent = tf('progress', doneCount, CATEGORIES.length);
+
   $('menu').innerHTML = '';
   CATEGORIES.forEach((c) => {
+    const got = progress.done[c.id] || 0;
     const link = document.createElement('a');
     link.className = `category t-${c.tint}`;
     link.href = `${ACTIVITY_PAGE}?category=${encodeURIComponent(c.id)}`;
-    link.setAttribute('aria-label', `${tx(c.name)}. ${tx(c.desc)}.`);
+    link.setAttribute('aria-label', `${tx(c.name)}. ${tx(c.desc)}.${got ? ' ' + t('done') + '.' : ''}`);
     link.innerHTML =
-      `<span class="tile" aria-hidden="true">${c.emoji}</span>` +
+      `<span class="tile" aria-hidden="true">${art.cat(c.id) || c.emoji}</span>` +
       `<span class="name">${tx(c.name)}</span><span class="desc">${tx(c.desc)}</span>` +
-      `<span class="card-foot"><span class="badge">${t('play')} <span class="ico" data-icon="arrow-right"></span></span></span>`;
+      `<span class="card-foot">${starRow(got)}<span class="badge ${got ? 'done' : ''}">${got
+        ? `<span class="ico" data-icon="check"></span>${t('done')}`
+        : `${t('play')} <span class="ico" data-icon="arrow-right"></span>`}</span></span>`;
     $('menu').appendChild(link);
   });
   paintIcons($('menu'));
-}
 
+  $('friends').innerHTML = CATEGORIES.map((c) => {
+    const f = KIDS.FRIENDS[c.id];
+    if (!f) return '';
+    const got = progress.done[c.id] || 0;
+    return got
+      ? `<div class="friend"><span class="f-art" aria-hidden="true">${art.friend(c.id)}</span><span class="f-name">${tx(f)}</span>${starRow(got)}</div>`
+      : `<div class="friend locked" aria-label="${tx(f)}: ${t('locked')}"><span class="f-art" aria-hidden="true">${art.friend(c.id)}</span><span class="f-name">?</span><span class="f-note"><span class="ico" data-icon="lock"></span>${t('locked')}</span></div>`;
+  }).join('');
+  paintIcons($('friends'));
+}
+// Coming back from the activity page (also from the browser cache): show the newest stars.
+addEventListener('pageshow', () => renderHome());
+addEventListener('focus', () => renderHome());
+
+$('resetBtn').addEventListener('click', () => {
+  if (confirm(t('resetConfirm'))) { KIDS.save({ points: 0, done: {} }); renderHome(); }
+});
 $('heroOwl').addEventListener('click', () => { FB.unlock(); owlReact($('heroOwl'), 'cheer'); FB.play('good'); });
 
 /* ------------------------------------------------------------------ *
@@ -161,6 +208,7 @@ document.addEventListener('click', (e) => {
  * ------------------------------------------------------------------ */
 function applySettings() {
   document.documentElement.style.fontSize = $('textSize').value;
+  document.documentElement.style.setProperty('--root-size', $('textSize').value);
   document.body.classList.toggle('contrast', $('contrast').checked);
   try {
     localStorage.setItem('ppdk_sensory', JSON.stringify({

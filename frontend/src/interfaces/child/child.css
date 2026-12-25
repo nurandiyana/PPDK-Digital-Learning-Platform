@@ -36,9 +36,11 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 /* Header: same ocean blue as the top of the hero, so they join up */
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--bar); color: var(--bar-ink); }
-.topbar-inner { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; max-width: 70rem; margin: 0 auto; padding: .6rem 1.25rem; }
+.topbar-inner { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; max-width: none; margin: 0; padding: .6rem clamp(.9rem, 3vw, 2.2rem); }
 .brand { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; font-weight: 700; }
-.brand img { height: 2.8rem; width: auto; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+.brand-mark { display: block; flex: none; width: 2.5rem; height: 3.1rem; margin: -.15rem 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.brand-mark .owl { width: 100%; height: 100%; }
+.brand-mark .owl .eye { animation: none; }
 .net { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .7rem; font-family: Nunito, sans-serif; font-size: .75rem; font-weight: 800; border-radius: 999px; background: #d9f5e6; color: #0d6b43; }
 .net::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
 .net.off { background: #fff0c9; color: #7a4800; }
@@ -53,7 +55,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .topbar .tool[aria-pressed="true"], .topbar .tool[aria-expanded="true"] { background: #fff; border-color: #fff; color: var(--deep); }
 .linkbtn { min-height: 2.75rem; padding: .3rem .9rem; background: transparent; border: 0; border-radius: .6rem; color: var(--primary); font-weight: 800; text-decoration: underline; }
 
-.settings { position: absolute; right: 1.25rem; top: calc(100% + .5rem); display: grid; gap: 1rem; width: min(22rem, calc(100vw - 2.5rem)); padding: 1.1rem 1.25rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: 0 16px 48px rgba(11, 37, 69, .28); }
+.settings { position: absolute; right: clamp(.9rem, 3vw, 2.2rem); top: calc(100% + .5rem); display: grid; gap: 1rem; width: min(22rem, calc(100vw - 1.8rem)); padding: 1.1rem 1.25rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: 0 16px 48px rgba(11, 37, 69, .28); }
 .settings h2 { font-size: 1.15rem; }
 .field { display: grid; gap: .35rem; font-weight: 800; }
 .field input[type="range"] { width: 100%; height: 2.2rem; accent-color: var(--primary); }
@@ -168,3 +170,117 @@ body.contrast .category::before { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .bubbles { display: none; }
 }
+/* ---------- Drawn icons and animal stickers (art.js) ---------- */
+.tile svg { width: 64%; height: 64%; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18)); }
+.tile { padding: 0; }
+
+/* ---------- Stars, points and progress in the hero ---------- */
+.stats { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.stats li { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem 1.2rem; background: #fff; color: var(--ink); border: 3px solid rgba(255, 255, 255, .6); border-radius: 999px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 0 rgba(4, 50, 90, .22); }
+.stats .star svg { fill: var(--star); stroke: #c98200; }
+.stats .zap svg { stroke: var(--coral); fill: #ffd0c6; }
+.progress-wrap { max-width: 28rem; margin-top: 1.1rem; }
+.progress-label { margin-bottom: .4rem; font-size: .95rem; font-weight: 800; }
+progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 1.1rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .3); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); overflow: hidden; }
+progress::-webkit-progress-bar { background: transparent; border-radius: 999px; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, #ffe066, #ffb703); border-radius: 999px; transition: width .5s; }
+progress::-moz-progress-bar { background: #ffb703; border-radius: 999px; }
+.hero { padding-bottom: 7rem; }
+
+.card-foot { gap: .45rem; }
+.mini-stars { display: inline-flex; gap: .1rem; font-size: 1.5rem; line-height: 1; letter-spacing: .08rem; }
+.mini-stars .on { color: var(--star); text-shadow: 0 2px 0 #c98200; }
+.mini-stars .off { color: var(--star-off); }
+.category .badge.done, .category:nth-child(even) .badge.done { background: var(--good-soft); color: var(--good); box-shadow: none; }
+
+/* ---------- Animal friends (stickers unlocked by stars) ---------- */
+.friends { position: relative; margin-top: 2.8rem; padding: 1.8rem clamp(.9rem, 3vw, 1.6rem) 1.6rem; color: #fff; background: radial-gradient(ellipse at 15% 0%, rgba(80, 200, 230, .35), transparent 50%), linear-gradient(180deg, #0a4378, #082f57); border-radius: 2.2rem; overflow: hidden; box-shadow: var(--shadow); }
+.friends .section-head { margin-top: 0; }
+.friends .section-head h2 { color: #fff; }
+.friends .section-head h2::before, .friends .section-head h2::after { color: #5fe0f0; }
+.friends .section-head p { color: #cfe6f7; }
+.friends :focus-visible { outline-color: #ffe066; }
+.friend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: .9rem; }
+.friend { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .9rem .6rem .9rem; text-align: center; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .28); border-radius: 1.5rem; }
+.friend .f-art { display: block; width: 5.6rem; height: 5.6rem; padding: .35rem; background: radial-gradient(circle at 30% 25%, #fff, #dcebff 80%); border-radius: 50%; }
+.friend .f-art svg { width: 100%; height: 100%; display: block; }
+.friend .f-name { font-family: var(--heading); font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
+.friend .f-note { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 800; color: #cfe6f7; }
+.friend .f-note .ico { width: .9rem; height: .9rem; }
+.friend .mini-stars { margin-top: .2rem; font-size: 1.2rem; }
+.friend .mini-stars .off { color: rgba(255, 255, 255, .3); }
+.friend.locked { border-style: dashed; background: rgba(255, 255, 255, .04); }
+.friend.locked .f-art { background: rgba(255, 255, 255, .1); }
+.friend.locked .f-art svg { filter: brightness(0) invert(1); opacity: .25; }
+
+#resetBtn { justify-self: start; }
+
+/* calm and high contrast */
+body.calm .friends { background: #3a545d; }
+body.calm .stats li { box-shadow: none; }
+body.calm .mini-stars .on { text-shadow: none; }
+body.calm .tile svg { filter: none; }
+body.calm .friend .f-art svg { filter: saturate(.55); }
+body.calm .friend.locked .f-art svg { filter: brightness(0) invert(1); }
+body.calm progress::-webkit-progress-value { background: #c9b27a; transition: none; }
+body.contrast progress { box-shadow: none; outline: 2px solid #000; background: #fff; }
+body.contrast progress::-webkit-progress-value { background: #0033a0; }
+body.contrast .stats li { border: 3px solid #000; box-shadow: none; }
+body.contrast .friends { background: #000; border: 3px solid #fff; }
+body.contrast .friend { border-color: #fff; }
+body.contrast .mini-stars .on { color: #b07a00; text-shadow: none; }
+body.contrast .tile svg { filter: none; }
+body.contrast .tile { background: #000; }
+
+/* ---------- Tablet and phone: keep it neat ---------- */
+@media (max-width: 1024px) {
+  main { padding-left: 1rem; padding-right: 1rem; }
+  .hero { padding-left: 1.25rem; padding-right: 1.25rem; grid-template-columns: 1fr 11rem; }
+  .hero-owl { width: 11rem; height: 11rem; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
+}
+@media (max-width: 760px) {
+  html { font-size: calc(var(--root-size, 20px) * .85) !important; }
+  .topbar-inner { gap: .5rem; padding-top: .45rem; padding-bottom: .45rem; }
+  .brand { font-size: 1.15rem; gap: .45rem; }
+  .brand-mark { width: 2.1rem; height: 2.6rem; }
+  .toolbar { width: 100%; flex-wrap: nowrap; gap: .4rem; }
+  .tool { flex: 1 1 0; min-width: 0; gap: .3rem; padding: .45rem .3rem; font-size: .8rem; white-space: nowrap; }
+  .tool .ico { width: 1.05rem; height: 1.05rem; }
+  .hero { grid-template-columns: 1fr; padding: 1.4rem 1rem 5.2rem; }
+  .hero-owl { position: absolute; right: .8rem; top: .8rem; width: 5.5rem; height: 5.5rem; }
+  .hero h1 { font-size: 2rem; padding-right: 5.5rem; }
+  .lead { padding-right: 5rem; font-size: 1.05rem; }
+  .stats li { padding: .35rem .9rem; font-size: 1rem; }
+  .progress-wrap { max-width: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .category { min-height: 0; padding: 1rem .6rem 1rem; border-radius: 1.5rem; }
+  .tile { width: 4.4rem; height: 4.4rem; }
+  .name { font-size: 1.2rem; }
+  .desc { font-size: .85rem; }
+  .badge { padding: .4rem 1.2rem; font-size: 1rem; }
+  .friend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .friends { margin-top: 2rem; border-radius: 1.6rem; }
+}
+@media (max-width: 400px) {
+  .grid { gap: .6rem; }
+  .desc { display: none; }
+  .brand > span:not(.brand-mark):not(.net) { font-size: 1.05rem; }
+}
+
+/* header: buttons stay on the right edge, tighter on tablets so one row fits at 768px */
+.toolbar { margin-left: auto; }
+@media (min-width: 761px) and (max-width: 1024px) {
+  .tool { padding: .45rem .75rem; gap: .35rem; font-size: .9rem; }
+  .toolbar { gap: .4rem; flex-wrap: nowrap; }
+}
+@media (max-width: 900px) {
+  .topbar { position: relative; } /* a two-row header would cover too much of the screen if it stayed stuck */
+  .toolbar { width: 100%; }
+  .tool { flex: 1 1 0; min-width: 0; }
+  .topbar-inner { padding-top: .5rem; padding-bottom: .55rem; }
+}
+
+/* brand logo is a transparent PNG (logo-mark.png) */
+.brand-mark { width: auto; height: 2.9rem; margin: 0; object-fit: contain; }
+@media (max-width: 760px) { .brand-mark { height: 2.4rem; } }
