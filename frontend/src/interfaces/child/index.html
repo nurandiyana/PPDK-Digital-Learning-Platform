@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2">
+  <link rel="apple-touch-icon" href="favicon.png?v=2">
   <link rel="stylesheet" href="child.css">
 </head>
 <body>
@@ -15,7 +17,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img src="../../shared/assets/logo-mark.png" alt="" onerror="this.onerror=function(){this.remove()};this.src='../../shared/assets/logo.png'">
+        <img class="brand-mark" src="logo-mark.png" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../../shared/assets/logo-mark.png'}else{this.remove()}">
         <span>PPDK Learn</span>
         <span id="net" class="net" role="status" aria-live="polite"></span>
       </div>
@@ -50,6 +52,7 @@
           </select>
         </label>
         <label class="check"><input id="contrast" type="checkbox"><span data-i18n="contrast">High contrast</span></label>
+        <button id="resetBtn" class="linkbtn" type="button" data-i18n="reset">Reset my progress</button>
       </div>
     </div>
   </header>
@@ -62,6 +65,14 @@
           <p class="eyebrow" data-i18n="eyebrow">Today's learning</p>
           <h1 id="greeting"><span id="greetWord">Hello</span>, <span id="childName">friend</span>!</h1>
           <p class="lead" data-i18n="lead">Choose an activity and let's play together.</p>
+          <ul class="stats">
+            <li><span class="ico star" data-icon="star"></span><strong id="stars">0</strong> <span id="starsWord">stars</span></li>
+            <li><span class="ico zap" data-icon="zap"></span><strong id="points">0</strong> <span id="pointsWord">points</span></li>
+          </ul>
+          <div class="progress-wrap">
+            <div class="progress-label"><span id="progressLabel">0 of 6 activities completed</span></div>
+            <progress id="progress" max="6" value="0" aria-labelledby="progressLabel"></progress>
+          </div>
         </div>
         <div class="hero-owl" id="heroOwl" role="img" aria-label="PPDK Learn owl"></div>
       </div>
@@ -71,6 +82,14 @@
         <p data-i18n="tap">Tap a card to start</p>
       </div>
       <div id="menu" class="grid"></div>
+
+      <div class="friends">
+        <div class="section-head">
+          <h2 data-i18n="friendsTitle">My animal friends</h2>
+          <p data-i18n="friendsSub">Finish an activity to meet a new friend</p>
+        </div>
+        <div id="friends" class="friend-grid"></div>
+      </div>
     </section>
 
     <footer class="foot">
@@ -80,7 +99,9 @@
     </footer>
   </main>
 
+  <script src="art.js"></script>
   <script src="feedback.js"></script>
+  <script src="rewards-ui.js"></script>
   <script type="module" src="child.js"></script>
 </body>
 </html>
