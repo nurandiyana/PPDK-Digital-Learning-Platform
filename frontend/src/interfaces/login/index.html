@@ -7,8 +7,9 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Same look as the child interface (login.css copies child.css's tokens/components). -->
+  <!-- The same rounded fonts as the child, teacher and admin interfaces. -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Ocean look shared with the other interfaces (login.css copies their tokens/components). -->
   <link rel="stylesheet" href="login.css">
 </head>
 <body>
@@ -18,27 +19,53 @@
     <div class="topbar-inner">
       <div class="brand">
         <img src="../../shared/assets/logo-mark.png" alt="" onerror="this.onerror=null;this.src='../../shared/assets/logo.png'">
-        <span>PPDK Learn</span>
+        <span>PPDK Learn<small>Log in</small></span>
       </div>
     </div>
   </header>
 
-  <main id="main">
-    <!-- Double-bezel: the white card sits in a soft outer shell (premium layering). -->
-    <div class="login-shell rise">
-    <div class="login-card">
-      <div class="card-head rise">
-        <div>
-          <h1>Log in to PPDK Learn</h1>
-          <p class="lead">For children, teachers and admins. No account yet? Ask your teacher or admin.</p>
-          <ul class="roles" aria-label="Who can log in">
-            <li class="chip t-blue">Child</li>
-            <li class="chip t-mint">Teacher</li>
-            <li class="chip t-violet">Admin</li>
-          </ul>
-        </div>
-        <img class="card-art" src="../../shared/assets/logo.png" alt="PPDK Learn owl reading a book">
+  <!-- The ocean welcome banner from the child/teacher/admin pages, shrunk for a form:
+       yellow eyebrow, white heading, role chips, the floating owl and the wave below. -->
+  <div class="hero">
+    <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Log in to PPDK Learn</h1>
+        <p class="lead">For children, teachers and admins. No account yet? Ask your teacher or admin.</p>
+        <ul class="roles" aria-label="Who can log in">
+          <li class="chip t-blue">Child</li>
+          <li class="chip t-mint">Teacher</li>
+          <li class="chip t-violet">Admin</li>
+        </ul>
       </div>
+      <!-- The child page's animated owl (blinks, floats, cheers when tapped). Decoration only. -->
+      <div class="hero-owl" id="login-owl">
+        <svg class="owl" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <path d="M50 46 70 80 44 84z" fill="#e8791f"/><path d="M150 46 130 80 156 84z" fill="#e8791f"/>
+          <ellipse cx="100" cy="188" rx="30" ry="6" fill="rgba(22,41,77,.12)"/>
+          <ellipse cx="82" cy="184" rx="13" ry="6" fill="#ffd23f"/><ellipse cx="118" cy="184" rx="13" ry="6" fill="#ffd23f"/>
+          <ellipse cx="100" cy="120" rx="64" ry="64" fill="#ff9f43"/>
+          <ellipse cx="100" cy="142" rx="40" ry="40" fill="#fff4d6"/>
+          <path d="M80 130q6 6 12 0M96 130q6 6 12 0M112 130q6 6 12 0M88 148q6 6 12 0M104 148q6 6 12 0M96 164q6 6 12 0" fill="none" stroke="#efd89a" stroke-width="3" stroke-linecap="round"/>
+          <g class="wing wing-l"><ellipse cx="42" cy="126" rx="16" ry="36" fill="#e8791f" transform="rotate(10 42 126)"/></g>
+          <g class="wing wing-r"><ellipse cx="158" cy="126" rx="16" ry="36" fill="#e8791f" transform="rotate(-10 158 126)"/></g>
+          <g class="eye"><circle cx="74" cy="90" r="25" fill="#fff"/><circle class="pupil" cx="76" cy="92" r="12" fill="#16294d"/><circle cx="81" cy="87" r="4.5" fill="#fff"/></g>
+          <g class="eye"><circle cx="126" cy="90" r="25" fill="#fff"/><circle class="pupil" cx="124" cy="92" r="12" fill="#16294d"/><circle cx="129" cy="87" r="4.5" fill="#fff"/></g>
+          <path d="M91 104h18l-9 16z" fill="#ffd23f"/>
+          <path d="M52 52Q100 30 148 52" fill="none" stroke="#e8452f" stroke-width="7" stroke-linecap="round"/>
+          <rect x="58" y="38" width="84" height="24" rx="12" fill="#e8452f"/><circle cx="80" cy="50" r="8.5" fill="#bff3f6" stroke="#0b2545" stroke-width="3"/><circle cx="120" cy="50" r="8.5" fill="#bff3f6" stroke="#0b2545" stroke-width="3"/><path d="M76 47q3-3 7-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M116 47q3-3 7-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="50" cy="110" r="8" fill="#ff9aa8" opacity=".6"/><circle cx="150" cy="110" r="8" fill="#ff9aa8" opacity=".6"/>
+        </svg>
+      </div>
+    </div>
+    <!-- The wave at the bottom of the banner, joining it to the cream page (as on the staff pages). -->
+    <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 0 480 60 720 30 S 1200 0 1440 30 V60 H0 Z"/></svg>
+  </div>
+
+  <main id="main">
+    <!-- One white card overlapping the wave, like the cards under the other pages' banners. -->
+    <div class="login-card rise">
       <!-- Shown when already logged in, with a logout button (filled in by login.js);
            login.js hides the form in that state so the two never show together. -->
       <p id="who-message" class="who" role="status"></p>
@@ -47,12 +74,12 @@
       <form id="login-form">
         <div class="field rise">
           <label for="username">Username</label>
-          <input id="username" name="username" required autocomplete="username">
+          <input id="username" name="username" required autocomplete="username" placeholder="e.g. aina">
         </div>
         <div class="field rise">
           <label for="password">Password</label>
           <div class="password-wrap">
-            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password">
             <button type="button" id="show-password" class="show-btn" aria-pressed="false">Show</button>
           </div>
         </div>
@@ -62,10 +89,9 @@
         </button>
       </form>
       <!-- role=status announces errors to screen readers without moving focus. -->
-      <p id="login-message" class="rise" role="status" aria-live="polite"></p>
-      <footer class="foot">PPDK Digital Learning Platform · Prototype</footer>
+      <p id="login-message" role="status" aria-live="polite"></p>
     </div>
-    </div>
+    <footer class="foot">PPDK Digital Learning Platform · Prototype</footer>
   </main>
   <script type="module" src="login.js"></script>
 </body>

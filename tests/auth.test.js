@@ -90,6 +90,48 @@ test('me returns the logged-in user, and logout kills the token', async (t) => {
   assert.equal((await call('/api/students', { token })).status, 401);
 });
 
+test('me returns the right user for every account, even with tokens interleaved', async (t) => {
+  const { call, login, passwords } = await start(t);
+  const tokens = {};
+  const expected = { admin: ['Puan Rohani', 'admin'], siti: ['Cikgu Siti', 'teacher'], aina: ['Aina', 'child'] };
+  // Log in as each account in turn (like switching users on a shared tablet) and ask /me each time.
+  for (const username of ['admin', 'siti', 'aina']) {
+    const { body } = await login(username, passwords[username]);
+    tokens[username] = body.token;
+    const me = await (await call('/api/auth/me', { token: body.token })).json();
+    assert.equal(me.username, username);
+    assert.equal(me.name, expected[username][0]);
+    assert.equal(me.role, expected[username][1]);
+  }
+  // Afterwards, every earlier token must still name its own account — never the latest one (e.g. aina's token must not answer "Puan Rohani").
+  for (const username of ['aina', 'admin', 'siti']) {
+    const me = await (await call('/api/auth/me', { token: tokens[username] })).json();
+    assert.equal(me.username, username);
+    assert.equal(me.name, expected[username][0]);
+  }
+});
+
+test('switching accounts and logging out only affects that account token', async (t) => {
+  const { call, login, passwords } = await start(t);
+  const admin = (await login('admin', passwords.admin)).body.token;
+  const aina = (await login('aina', passwords.aina)).body.token;
+  // Log the admin out: her token dies, Aina's keeps naming Aina.
+  assert.equal((await call('/api/auth/logout', { token: admin, method: 'POST' })).status, 200);
+  assert.equal((await call('/api/auth/me', { token: admin })).status, 401);
+  const me = await (await call('/api/auth/me', { token: aina })).json();
+  assert.equal(me.username, 'aina');
+  assert.equal(me.role, 'child');
+});
+
+test('auth answers are never stored by a browser or proxy cache', async (t) => {
+  const { call, passwords } = await start(t);
+  const loginRes = await call('/api/auth/login', { method: 'POST', body: { username: 'aina', password: passwords.aina } });
+  assert.equal(loginRes.headers.get('cache-control'), 'no-store');
+  const { token } = await loginRes.json();
+  const meRes = await call('/api/auth/me', { token });
+  assert.equal(meRes.headers.get('cache-control'), 'no-store');
+});
+
 test('the login page is served', async (t) => {
   const { call } = await start(t);
   const page = await call('/src/interfaces/login/');
