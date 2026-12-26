@@ -25,6 +25,10 @@ function createAuth(userRepo) {
   const sessions = new Map();
   const router = express.Router();
 
+  // Auth replies (login, /me) name the logged-in user: never let a browser or proxy
+  // on a shared device store them and hand one account's identity to the next user.
+  router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
   // Reads the token from "Authorization: Bearer <token>", or ?token= for direct
   // downloads (e.g. the CSV report links, which a browser opens without headers).
   function tokenOf(req) {
