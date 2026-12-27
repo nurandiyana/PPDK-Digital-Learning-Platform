@@ -14,35 +14,55 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- The shared staff page styles. -->
   <link rel="stylesheet" href="../../shared/dashboard.css">
+  <!-- The side menu layout shared with the Admin Interface. -->
+  <link rel="stylesheet" href="../../shared/shell.css">
+  <!-- The teacher page's own styles: the student chooser, level buttons, activity tick-boxes and rewards. -->
+  <link rel="stylesheet" href="teacher.css">
 </head>
-<body>
-  <!-- Top bar: logo, the links to each page, and the logged-in account. -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <!-- The PPDK Learn logo and the name of this interface. -->
-      <a class="brand" href="#/students">
-        <img src="../../shared/assets/logo-mark.png" alt="">
-        <span>PPDK Learn <small>Teacher Dashboard</small></span>
-      </a>
-      <!-- Each link changes the #/... part of the address; teacher.js shows the matching page. -->
-      <nav aria-label="Main">
-        <a href="#/students" data-nav="students">Students</a>
-        <a href="#/students/new" data-nav="add">Add student</a>
-        <a href="#/reports" data-nav="reports">Class reports</a>
-      </nav>
-      <!-- Who is logged in, and the Log out button (filled in by shared/account.js). -->
-      <div class="account" id="account"></div>
-    </div>
-  </header>
+<body class="shell">
+  <!-- Skip link: keyboard users can jump straight past the menu. -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- The side menu (the same layout as the Admin Interface): logo, then a link to each page. -->
+  <aside class="sidebar" aria-label="Teacher menu">
+    <!-- The PPDK Learn logo and the name of this interface. -->
+    <a class="brand" href="#/students">
+      <img src="../../shared/assets/logo-mark.png" alt="">
+      <span>PPDK Learn <small>Teacher Dashboard</small></span>
+    </a>
+    <!-- One link per use case of the Teacher (Assignment 1, Figure 8.0). Each link changes the #/...
+         part of the address, and teacher.js shows the matching page. -->
+    <nav aria-label="Main">
+      <p class="nav-heading">My students</p>
+      <a href="#/students" data-nav="students"><span class="nav-icon" aria-hidden="true">🧒</span> Student profiles</a>
+      <a href="#/assign" data-nav="assign"><span class="nav-icon" aria-hidden="true">🎯</span> Activities &amp; levels</a>
+      <a href="#/sensory" data-nav="sensory"><span class="nav-icon" aria-hidden="true">🎧</span> Sensory settings</a>
+      <p class="nav-heading">Results</p>
+      <a href="#/progress" data-nav="progress"><span class="nav-icon" aria-hidden="true">📈</span> Progress</a>
+      <a href="#/reports" data-nav="reports"><span class="nav-icon" aria-hidden="true">📄</span> Reports</a>
+    </nav>
+  </aside>
+
+  <!-- Everything to the right of the side menu. -->
+  <div class="shell-main">
+    <!-- Top bar: the page title and the logged-in account (filled in by shared/account.js). -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <p class="eyebrow">Teacher Dashboard</p>
+          <!-- The name of the page that is open (set by teacher.js). -->
+          <h1 id="page-title">Student profiles</h1>
+        </div>
+        <div class="account" id="account"></div>
+      </div>
+    </header>
 
   <!-- The blue welcome banner with a greeting, like the child interface. -->
   <div class="hero">
     <div class="hero-inner">
       <div>
-        <p class="eyebrow">Teacher Dashboard</p>
         <!-- "Good morning, <name>!" (filled in by shared/account.js). -->
         <h1 id="greeting">Welcome!</h1>
-        <p>Manage your students, their sensory settings and their progress.</p>
+        <p>Manage your students, their activities and levels, sensory settings, progress and reports.</p>
       </div>
       <!-- The PPDK owl (decoration only). -->
       <img class="hero-owl" src="../../shared/assets/logo-mark.png" alt="">
@@ -51,11 +71,15 @@
     <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 0 480 60 720 30 S 1200 0 1440 30 V60 H0 Z"/></svg>
   </div>
 
-  <main>
-    <!-- Page 1: the list of students (address #/students). -->
+  <main id="main">
+    <!-- Use case "Manage Student Profiles": the list of students (address #/students). -->
     <section id="view-students" hidden>
       <div class="card">
-        <h2>Students</h2>
+        <div class="row-head">
+          <h2>Student profiles</h2>
+          <!-- Opens the add-student page. -->
+          <a class="button" href="#/students/new">+ Add a student</a>
+        </div>
         <!-- Filters for the list. -->
         <div class="form-grid">
           <label>Search by name <input type="search" id="student-search" placeholder="e.g. Aina"></label>
@@ -66,37 +90,72 @@
       </div>
     </section>
 
-    <!-- Page 2: add a student (address #/students/new). -->
+    <!-- "Manage Student Profiles": add a student (address #/students/new). -->
     <section id="view-add" hidden>
+      <a class="back-link" href="#/students">← Back to students</a>
       <div class="card narrow">
         <h2>Add a student</h2>
-        <!-- The form to add a student; the difficulty dropdown is filled in by teacher.js. -->
+        <!-- The form to add a student. -->
         <form id="add-student-form" class="form-grid">
           <label>Name <input name="name" required maxlength="100"></label>
           <label>Class group <input name="classGroup" maxlength="50" placeholder="e.g. Morning"></label>
-          <label>Difficulty <span id="add-difficulty"></span></label>
           <button type="submit">Add student</button>
         </form>
         <!-- Error messages. -->
         <p id="add-student-message" class="message"></p>
+        <p class="hint">Activities, level and sensory settings are set on their own pages after adding.</p>
       </div>
     </section>
 
-    <!-- Page 3: one student's profile (address #/students/<id>/<tab>), filled in by teacher.js. -->
+    <!-- "Manage Student Profiles": edit one student's profile (address #/students/<id>), filled in by teacher.js. -->
     <section id="view-student" hidden>
+      <a class="back-link" href="#/students">← Back to students</a>
       <div id="student-panel" class="card"></div>
     </section>
 
-    <!-- Page 4: class reports (address #/reports). -->
+    <!-- Use case "Assign Activities and Levels" (address #/assign/<id>): choose a student on the left. -->
+    <section id="view-assign" hidden>
+      <div class="picker-layout">
+        <div class="card" id="assign-picker"></div>
+        <div class="card" id="assign-panel"></div>
+      </div>
+    </section>
+
+    <!-- Use case "Manage Sensory Settings" (address #/sensory/<id>). -->
+    <section id="view-sensory" hidden>
+      <div class="picker-layout">
+        <div class="card" id="sensory-picker"></div>
+        <div class="card" id="sensory-panel"></div>
+      </div>
+    </section>
+
+    <!-- Use case "Track Student Progress" (address #/progress/<id>). -->
+    <section id="view-progress" hidden>
+      <div class="picker-layout">
+        <div class="card" id="progress-picker"></div>
+        <div id="progress-panel"></div>
+      </div>
+    </section>
+
+    <!-- Use case "View or Export Reports" (address #/reports): one student or the whole class. -->
     <section id="view-reports" hidden>
       <div class="card">
-        <h2>Class report</h2>
-        <!-- Report filters: class group and dates. -->
+        <h2>Make a report</h2>
+        <!-- Report filters: whole class or one student, and dates. -->
         <form id="report-form" class="form-grid">
-          <label>Class group <select name="classGroup" id="report-class"></select></label>
+          <label>Report for
+            <select id="report-kind">
+              <option value="class">Whole class</option>
+              <option value="student">One student</option>
+            </select>
+          </label>
+          <!-- Shown for a class report. -->
+          <label id="report-class-label">Class group <select name="classGroup" id="report-class"></select></label>
+          <!-- Shown for a student report. -->
+          <label id="report-student-label" hidden>Student <select id="report-student"></select></label>
           <label>From <input type="date" name="from"></label>
           <label>To <input type="date" name="to"></label>
-          <button type="submit">Show report</button>
+          <button type="submit">View report</button>
         </form>
         <!-- Messages such as errors. -->
         <p id="report-message" class="message"></p>
@@ -108,6 +167,7 @@
     <!-- Shown if the dashboard cannot load at all (e.g. the server is not running). -->
     <p id="page-message" class="message"></p>
   </main>
+  </div>
 
   <!-- The page code (a module, so it can import the shared helpers). -->
   <script type="module" src="teacher.js"></script>

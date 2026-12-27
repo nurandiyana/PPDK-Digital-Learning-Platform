@@ -210,8 +210,50 @@ function createStudentsService(repo, config = defaultConfig, { activities } = {}
       // Save it and send back just the sensory settings.
       return ok(repo.save(updated).sensory);
     },
+
+    // What the logged-in child's own pages need from the teacher's choices, already in the
+    // formats the child interface (Member 2) and the activities (Member 3) use.
+    getChildView(studentId) {
+      // Find the child's student profile.
+      const student = studentId ? repo.get(studentId) : null;
+      // No profile linked to this account: "not found".
+      if (!student) return fail(404, 'student not found');
+      // Send the child's own details only.
+      return ok({
+        studentId: student.id,                                            // used as &student= for saved results
+        name: student.name,                                               // the child's name
+        difficultyLevel: student.difficultyLevel,                         // e.g. 'medium'
+        level: activityLevel(student.difficultyLevel, config),            // e.g. 2, for the activities' &level=
+        assignedActivities: student.assignedActivities || [],             // the activities the teacher chose
+        sensory: toChildSensory(student.sensory || defaultSensory(config), config), // the child interface's format
+      });
+    },
+  };
+}
+
+// The level number the activities (Member 3) use for a difficulty level: its place in the
+// config's list (easy = 1, medium = 2, hard = 3), and never above the activities' highest level.
+function activityLevel(difficultyLevel, config = defaultConfig) {
+  // Where the level is in the list (0 for the first one, -1 if unknown).
+  const index = config.difficultyLevels.indexOf(difficultyLevel);
+  // Unknown level: start at level 1; otherwise count from 1, up to the highest allowed.
+  return index < 0 ? 1 : Math.min(index + 1, config.childInterface.maxActivityLevel);
+}
+
+// Turns the teacher's sensory settings into the child interface's own settings format
+// (Member 2 keeps them on the device as "ppdk_sensory": sound, volume, textSize, contrast, calm).
+function toChildSensory(sensory, config = defaultConfig) {
+  // The conversion rules from the config.
+  const rules = config.childInterface;
+  // The child interface's settings.
+  return {
+    sound: sensory.soundOn !== false,                                          // sound on or off
+    volume: String(sensory.volume ?? 1),                                       // 0 to 1, as the child's slider stores it
+    textSize: rules.textSize[sensory.fontSize] || rules.textSize.normal,       // e.g. '24px'
+    contrast: rules.contrastThemes.includes(sensory.colourTheme),              // high-contrast colours
+    calm: rules.calmThemes.includes(sensory.colourTheme) || rules.calmAnimations.includes(sensory.animations), // calm mode
   };
 }
 
 // Make the service and the helpers available to other files and tests.
-module.exports = { createStudentsService, validateSensory, validateStudent, defaultSensory };
+module.exports = { createStudentsService, validateSensory, validateStudent, defaultSensory, activityLevel, toChildSensory };

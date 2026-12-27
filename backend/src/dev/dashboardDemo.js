@@ -1,6 +1,6 @@
-// Demo server for the Teacher & Admin Dashboard (Member 4), filled with sample data.
-// It is NOT the team's main server: it only puts the dashboard modules and pages together so
-// they can be tried and recorded for the demo before all the parts are merged.
+// Demo server for the whole platform, filled with sample data (built by Member 4).
+// It puts every member's modules together on ONE server and ONE shared result store, so a round
+// a child plays (Member 3) or syncs from offline (Member 5) shows up straight away on the dashboards.
 // Start it with:  node backend/src/dev/dashboardDemo.js   then open http://localhost:3000
 // Login and access control (Member 1): /api/auth/login issues tokens; the routes below
 // require a token, and some routes require a specific role (admin/teacher).
@@ -13,13 +13,16 @@ const express = require('express');
 // The dashboard settings.
 const dashboardConfig = require('../config/dashboardConfig');
 // The routers of the five dashboard modules, plus the settings route for the pages.
-const { createStudentsRouter } = require('../modules/students/students');
+const { createStudentsRouter, createChildRouter } = require('../modules/students/students');
 const { createProgressRouter } = require('../modules/progress/progress');
 const { createReportRouter } = require('../modules/report/report');
 const { createUsersRouter, createProfileRouter } = require('../modules/users/users');
 const { createContentRouter } = require('../modules/content/content');
 const { createSettingsRouter } = require('../modules/settings/settings');
 const { createAuth } = require('../modules/auth/auth');
+// The teammates' routers that save results: activities (Member 3) and offline sync (Member 5).
+const { createLearningActivityRouter } = require('../modules/learning-activity/learning-activity');
+const { createSyncRouter } = require('../modules/sync/sync');
 // The in-memory stores (a real database can replace them later).
 const { createMemoryStudentRepo } = require('../repositories/memoryStudentRepo');
 const { createMemoryResultRepo } = require('../repositories/memoryResultRepo');
@@ -72,6 +75,16 @@ function createDemoApp(seed = createDashboardSeed()) {
   app.use('/api/content', (req, res, next) => (req.method === 'GET'
     ? auth.requireLogin(req, res, next)
     : auth.requireLogin(req, res, () => auth.requireRole('admin')(req, res, next))), createContentRouter(contentRepo, dashboardConfig));
+  // The logged-in child's own level, activities and the teacher's sensory settings (read by the child interface).
+  app.use('/api/me', auth.requireLogin, auth.requireRole('child'), createChildRouter(studentRepo, dashboardConfig));
+  // Activities (Member 3): the list of activity files and saving finished rounds, into the SAME result store
+  // the progress pages read. No login guard, like Member 3's own demo server: the activity pages send no token yet.
+  app.use('/api/learning', createLearningActivityRouter(resultRepo, {
+    activitiesDir: path.join(FRONTEND_DIR, 'src', 'activities'), // where the activity files are
+    publicPath: '/src/activities',                               // the web address of that folder
+  }));
+  // Offline sync (Member 5): results saved on a tablet while offline arrive here, into the same store.
+  app.use('/api/sync', auth.requireLogin, createSyncRouter(resultRepo));
   // Any other /api address does not exist: answer with JSON instead of an HTML page.
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   // Serve the web pages from the frontend folder.

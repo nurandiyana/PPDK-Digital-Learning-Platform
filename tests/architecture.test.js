@@ -88,12 +88,13 @@ test('the config file depends on nothing, so every rule has one source', () => {
 });
 
 test('the dashboard pages talk to the server only through apiClient', () => {
-  // The two page scripts, and the shared account and profile scripts, each with its path to apiClient.
+  // The page scripts, the shared account and profile scripts, and the child bridge, each with its path to apiClient.
   const pages = {
     'frontend/src/interfaces/teacher/teacher.js': '../../services/apiClient.js',
     'frontend/src/interfaces/admin/admin.js': '../../services/apiClient.js',
     'frontend/src/shared/account.js': '../services/apiClient.js',
     'frontend/src/shared/profile.js': '../services/apiClient.js',
+    'frontend/src/services/childProfile.js': './apiClient.js',                   // the bridge to the child page
   };
   // Check each one.
   for (const [file, apiClientPath] of Object.entries(pages)) {

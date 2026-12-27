@@ -11,11 +11,15 @@ const ok = (data) => ({ ok: true, data });
 // ...or { ok: false, status, error } when it did not (status is the HTTP status code to send).
 const fail = (status, error) => ({ ok: false, status, error });
 
-// When the result happened, in milliseconds. Results sent through offline sync may have no
-// timestamp, so the time the server received them is used instead. Returns null if unknown.
+// Results come in the team's two formats (see repositories/memoryResultRepo.js):
+// Member 5's synced results have id, correct and timestamp; Member 3's finished rounds have
+// clientResultId, completed and finishedAt. The three helpers below read either format.
+
+// When the result happened, in milliseconds. Uses the device's time (timestamp or finishedAt),
+// or else the time the server received it. Returns null if unknown.
 function resultTime(result) {
-  // Use the timestamp, or receivedAt if there is no timestamp (?? means "if missing, use the next one").
-  const value = result.timestamp ?? result.receivedAt;
+  // The first time that is there (?? means "if missing, use the next one").
+  const value = result.timestamp ?? result.finishedAt ?? result.receivedAt;
   // Neither is there: the time is unknown.
   if (value === undefined || value === null) return null;
   // Numbers are already milliseconds; text such as "2026-12-01T09:00:00Z" is converted.
@@ -23,6 +27,15 @@ function resultTime(result) {
   // If the conversion failed (not a real date), treat the time as unknown.
   return Number.isFinite(ms) ? ms : null;
 }
+
+// Was the result right? Member 5's format says so in "correct"; for Member 3's rounds it means
+// the child finished every question ("completed").
+const isCorrect = (result) => (typeof result.correct === 'boolean' ? result.correct : result.completed === true);
+
+// The result's id in either format.
+const resultId = (result) => result.id ?? result.clientResultId;
+// The rewards (badges) a result earned: Member 3's rounds list them; other results have none.
+const badgesOf = (result) => (Array.isArray(result.badges) ? result.badges.filter((b) => typeof b === 'string') : []);
 
 // Turns milliseconds into readable date text such as "2026-12-01T09:00:00.000Z" (null stays null).
 const toIso = (ms) => (ms === null ? null : new Date(ms).toISOString());
@@ -53,6 +66,8 @@ function summarizeProgress(student, results, config = defaultConfig) {
 
   // Running totals across all results (let = these values change in the loop).
   let correct = 0, attempts = 0, points = 0, last = null;
+  // How many times each reward (badge) was earned, e.g. { 'perfect-star': 2 }.
+  const rewards = {};
   // Go through every result once.
   for (const r of results) {
     // The entry for this result's activity.
@@ -66,13 +81,15 @@ function summarizeProgress(student, results, config = defaultConfig) {
     // Add this result's points to the activity.
     entry.points += num(r.points);
     // A correct answer counts for the activity and for the totals.
-    if (r.correct === true) { entry.correct += 1; correct += 1; }
+    if (isCorrect(r)) { entry.correct += 1; correct += 1; }
     // Remember the newest time this activity was played.
     if (time !== null && (entry.lastPlayedAt === null || time > entry.lastPlayedAt)) entry.lastPlayedAt = time;
     // Add to the total attempts.
     attempts += num(r.attempts);
     // Add to the total points.
     points += num(r.points);
+    // Count each reward this result earned (Member 3's results list them in "badges").
+    for (const badge of badgesOf(r)) rewards[badge] = (rewards[badge] || 0) + 1;
     // Remember the newest time of any activity.
     if (time !== null && (last === null || time > last)) last = time;
   }
@@ -95,8 +112,8 @@ function summarizeProgress(student, results, config = defaultConfig) {
     .slice(0, config.progress.recentResultsLimit)
     // Keep only the fields the teacher needs, with safe values.
     .map((r) => ({
-      id: r.id, activityId: r.activityId, correct: r.correct === true,
-      attempts: num(r.attempts), points: num(r.points), at: toIso(resultTime(r)),
+      id: resultId(r), activityId: r.activityId, correct: isCorrect(r), level: r.level ?? null,
+      attempts: num(r.attempts), points: num(r.points), badges: badgesOf(r), at: toIso(resultTime(r)),
     }));
 
   // The full progress summary.
@@ -118,6 +135,7 @@ function summarizeProgress(student, results, config = defaultConfig) {
       completed: assigned.filter((id) => perActivity.get(id).correct > 0).length, // assigned ones answered correctly at least once
       notStarted: assigned.filter((id) => perActivity.get(id).plays === 0),        // assigned ones never played
     },
+    rewards,                                // how many times each reward was earned
     activities,                             // the per-activity progress list
     recent,                                 // the latest results
   };
@@ -141,4 +159,4 @@ function createProgressService(studentRepo, resultRepo, config = defaultConfig) 
 }
 
 // Make the service and the helpers available to other files (reports) and tests.
-module.exports = { createProgressService, summarizeProgress, resultTime };
+module.exports = { createProgressService, summarizeProgress, resultTime, isCorrect, resultId };

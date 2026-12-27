@@ -10,6 +10,11 @@ await Promise.all([
   '../../offline/performance.js'
 ].map((path) => import(path).then((m) => Object.assign(offline, m)).catch(() => console.warn('Missing offline file:', path))));
 
+// The teacher's choices for this child (Member 4): sensory settings and activity level.
+// Loaded the same safe way: if it is missing or offline, the page works exactly as before.
+const teacher = { activityQuery: () => '' };
+await import('../../services/childProfile.js').then((m) => Object.assign(teacher, m)).catch(() => console.warn('Teacher settings not loaded'));
+
 /* ------------------------------------------------------------------ *
  * Where the activities live. They are Member 3's work, so the child
  * page only links to them. If the page name changes, change this line.
@@ -139,7 +144,7 @@ function renderHome() {
     const got = progress.done[c.id] || 0;
     const link = document.createElement('a');
     link.className = `category t-${c.tint}`;
-    link.href = `${ACTIVITY_PAGE}?category=${encodeURIComponent(c.id)}`;
+    link.href = `${ACTIVITY_PAGE}?category=${encodeURIComponent(c.id)}${teacher.activityQuery()}`;
     link.setAttribute('aria-label', `${tx(c.name)}. ${tx(c.desc)}.${got ? ' ' + t('done') + '.' : ''}`);
     link.innerHTML =
       `<span class="tile" aria-hidden="true">${art.cat(c.id) || c.emoji}</span>` +

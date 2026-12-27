@@ -121,7 +121,7 @@ function wrongPage(user, slot, greeting, allowedRoles) {
   // Greet the user by name.
   greeting.textContent = `${greetingFor()}, ${user.name}!`;
   // Hide this page's navigation, because its sections cannot be used.
-  document.querySelector('.topbar nav').hidden = true;
+  document.querySelectorAll('.topbar nav, .sidebar nav').forEach((nav) => { nav.hidden = true; });
   // The user's own page.
   const home = ROLE_HOME[user.role];
   // Replace the page content with a friendly notice and a link to the right page.

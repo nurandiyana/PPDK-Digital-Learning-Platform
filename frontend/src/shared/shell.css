@@ -1,0 +1,78 @@
+/* The staff page layout shared by the Teacher Dashboard and the Admin Interface: a blue side menu
+   on the left, a blue top bar with the page title and the account, and the cream page with white cards.
+   Both pages use it (body class="shell"), so a change here changes both. It builds on dashboard.css. */
+
+/* ---------- Extra colours for these pages (the shared ones come from dashboard.css) ---------- */
+body.shell {
+  --panel-2: #f7fbfd;       /* a very light blue for small boxes inside cards */
+  --link: var(--accent);    /* links and blue text: the same ocean blue */
+  display: grid;            /* side menu + main area */
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+  background: linear-gradient(90deg, #0a79b3 250px, var(--bg) 250px); /* the blue menu runs the full page height; cream elsewhere */
+}
+
+/* A link for keyboard users to jump past the menu; only visible when reached with Tab. */
+.skip-link { position: absolute; left: -999px; top: 8px; z-index: 60; padding: 8px 14px; border-radius: 999px; background: var(--deep); color: #fff; font-weight: 800; }
+.skip-link:focus { left: 8px; }
+
+/* ---------- Side menu ---------- */
+
+/* The side menu: the same ocean blue as the teacher's top bar and banner, and it stays in place while scrolling. */
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 18px 14px; color: #fff; background: var(--accent); }
+
+/* The logo at the top of the menu. */
+.sidebar .brand { margin: 0 6px 22px; }
+
+/* The menu items in a column. */
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+
+/* Small group titles ("Dashboard", "Manage"...) in the banner's yellow. */
+.nav-heading { margin: 14px 10px 4px; color: var(--sun); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+
+/* Each menu item: a full-width row with an icon, white text on the blue. */
+.sidebar nav button, .sidebar nav a {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; text-align: left;
+  border: 0; border-radius: 999px; background: transparent; color: #fff; font-weight: 800; text-decoration: none; box-shadow: none;
+}
+
+/* Hovering an item: a see-through white pill, like the teacher's top bar. */
+.sidebar nav button:hover, .sidebar nav a:hover { background: rgba(255, 255, 255, .2); }
+
+/* The open section: a white pill with deep blue text, like the teacher's current tab. */
+.sidebar nav button[aria-current="page"], .sidebar nav a[aria-current="page"] { background: #fff; color: var(--deep); box-shadow: 0 4px 12px rgba(8, 47, 87, .2); }
+
+/* A yellow keyboard outline, so it shows on blue. */
+.sidebar :focus-visible { outline-color: var(--sun); }
+
+/* The small icon in front of each item. */
+.nav-icon { width: 22px; text-align: center; }
+
+/* ---------- Top bar of the main area ---------- */
+
+/* The bar: the same ocean blue as the teacher's top bar. */
+.shell .topbar-inner { max-width: 1400px; padding: 12px 28px; }
+
+/* The section title. */
+.shell .topbar h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+
+/* "ADMIN INTERFACE" above the title, in the banner's yellow. */
+.shell .eyebrow { margin: 0; font-size: .75rem; }
+
+/* The main area. */
+.shell main { max-width: 1400px; padding: 24px 28px 40px; }
+
+/* Grey helper text. */
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+
+/* Small screens: the side menu becomes a bar at the top, and the page is one column. */
+@media (max-width: 860px) {
+  body.shell { grid-template-columns: minmax(0, 1fr); background: var(--bg); } /* one column, cream background */
+  .sidebar { position: static; height: auto; padding: 12px; }                  /* the menu scrolls away with the page */
+  .sidebar .brand { margin-bottom: 10px; }                                     /* less space under the logo */
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }                       /* the items in a row that wraps */
+  .sidebar nav button, .sidebar nav a { width: auto; }                         /* each item only as wide as its text */
+  .nav-heading { display: none; }                                             /* no group titles */
+  .shell main { padding: 18px 14px 32px; }                                     /* less space at the sides */
+}

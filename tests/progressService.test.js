@@ -141,3 +141,22 @@ test('any result store with listByStudent works, so the database can be swapped'
   // It reads the result from the stand-in store.
   assert.equal(service.getProgress('s1').data.totals.points, 15);
 });
+
+test('rewards earned in Member 3 rounds are counted, and both result formats work together', () => {
+  // Two finished rounds from Member 3 (with badges) and one synced result from Member 5 (no badges).
+  const results = [
+    { clientResultId: 'r1', studentId: 's1', activityId: 'numeracy-counting', completed: true, points: 60, badges: ['perfect-star'], finishedAt: '2026-12-01T01:00:00Z' },
+    { clientResultId: 'r2', studentId: 's1', activityId: 'numeracy-counting', completed: true, points: 45, badges: ['never-give-up'], finishedAt: '2026-12-02T01:00:00Z' },
+    { id: 'x1', studentId: 's1', activityId: 'numeracy-counting', correct: true, points: 10, timestamp: '2026-12-03T01:00:00Z' },
+  ];
+  // Build the summary.
+  const p = summarizeProgress(student, results, dashboardConfig);
+  // Each reward is counted once per round that earned it.
+  assert.deepEqual(p.rewards, { 'perfect-star': 1, 'never-give-up': 1 });
+  // All three results count as correct (Member 3's "completed" and Member 5's "correct").
+  assert.equal(p.totals.correct, 3);
+  // The newest result (the synced one) has no badges; the round before it has its badge.
+  assert.deepEqual(p.recent.map((r) => r.badges), [[], ['never-give-up'], ['perfect-star']]);
+  // Every reward Member 3 gives has a name for the teacher in the config.
+  for (const badge of Object.keys(p.rewards)) assert.ok(dashboardConfig.progress.rewardNames[badge]);
+});

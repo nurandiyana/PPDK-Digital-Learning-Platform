@@ -42,5 +42,19 @@ function createStudentsRouter(repo, config, options) {
   return router;
 }
 
-// Make the function available to other files.
-module.exports = { createStudentsRouter };
+// Creates the router a logged-in child uses to read their own settings (mounted at /api/me).
+// The login (Member 1) has already put the child's account in req.user, including its studentId,
+// so a child can only ever read their own profile, never another child's.
+function createChildRouter(repo, config, options) {
+  // Make the same students service the teacher pages use.
+  const service = createStudentsService(repo, config, options);
+  // A small group of routes.
+  const router = express.Router();
+  // GET /api/me: the child's level, assigned activities and the teacher's sensory settings.
+  router.get('/', (req, res) => send(res, service.getChildView(req.user && req.user.studentId)));
+  // Give the router back so the app can mount it.
+  return router;
+}
+
+// Make the functions available to other files.
+module.exports = { createStudentsRouter, createChildRouter };

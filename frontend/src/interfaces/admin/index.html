@@ -14,34 +14,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- The shared staff page styles. -->
   <link rel="stylesheet" href="../../shared/dashboard.css">
+  <!-- The side menu layout shared with the Teacher Dashboard. -->
+  <link rel="stylesheet" href="../../shared/shell.css">
 </head>
-<body>
-  <!-- Top bar: logo, the two main sections, and the logged-in account. -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <!-- The PPDK Learn logo and the name of this interface. -->
-      <a class="brand" href="./">
-        <img src="../../shared/assets/logo-mark.png" alt="">
-        <span>PPDK Learn <small>Admin Interface</small></span>
-      </a>
-      <!-- The two sections (admin.js shows the one that is clicked). -->
-      <nav aria-label="Main">
-        <button type="button" data-view="users">User accounts</button>
-        <button type="button" data-view="content">Learning content</button>
-      </nav>
-      <!-- Who is logged in, and the Log out button (filled in by shared/account.js). -->
-      <div class="account" id="account"></div>
-    </div>
-  </header>
+<body class="shell">
+  <!-- Skip link: keyboard users can jump straight past the menu. -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- The side menu, like an admin template: logo, then one item per section. -->
+  <aside class="sidebar" aria-label="Admin menu">
+    <!-- The PPDK Learn logo and the name of this interface. -->
+    <a class="brand" href="./">
+      <img src="../../shared/assets/logo-mark.png" alt="">
+      <span>PPDK Learn <small>Admin</small></span>
+    </a>
+    <!-- One item per use case of the Administrator (Assignment 1, Figure 8.0); admin.js shows the one that is clicked. -->
+    <nav aria-label="Main">
+      <p class="nav-heading">Manage</p>
+      <button type="button" data-view="users"><span class="nav-icon" aria-hidden="true">👤</span> User accounts &amp; roles</button>
+      <button type="button" data-view="content"><span class="nav-icon" aria-hidden="true">📚</span> Learning content</button>
+      <button type="button" data-view="students"><span class="nav-icon" aria-hidden="true">🧒</span> Student profiles</button>
+    </nav>
+  </aside>
 
-  <!-- The blue welcome banner with a greeting, like the child interface. -->
+  <!-- Everything to the right of the side menu. -->
+  <div class="shell-main">
+    <!-- Top bar: the section title and the logged-in account (filled in by shared/account.js). -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <p class="eyebrow">Admin Interface</p>
+          <h1 id="page-title">User accounts &amp; roles</h1>
+        </div>
+        <div class="account" id="account"></div>
+      </div>
+    </header>
+
+  <!-- The blue welcome banner with a greeting, the same as the Teacher Dashboard. -->
   <div class="hero">
     <div class="hero-inner">
       <div>
-        <p class="eyebrow">Admin Interface</p>
         <!-- "Good morning, <name>!" (filled in by shared/account.js). -->
         <h1 id="greeting">Welcome!</h1>
-        <p>Manage user accounts and the learning content children see.</p>
+        <p>Manage user accounts and roles, learning content, and student profiles.</p>
       </div>
       <!-- The PPDK owl (decoration only). -->
       <img class="hero-owl" src="../../shared/assets/logo-mark.png" alt="">
@@ -50,8 +64,8 @@
     <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 0 480 60 720 30 S 1200 0 1440 30 V60 H0 Z"/></svg>
   </div>
 
-  <main>
-    <!-- Section 1: user accounts. -->
+  <main id="main">
+    <!-- Use case "Manage User Accounts": accounts and their roles. -->
     <section id="view-users">
       <div class="card">
         <h2>Add an account</h2>
@@ -79,7 +93,7 @@
       </div>
     </section>
 
-    <!-- Section 2: learning content (hidden until its button is clicked). -->
+    <!-- Use case "Manage Activity Content": images, audio and activity templates (hidden until its button is clicked). -->
     <section id="view-content" hidden>
       <div class="card">
         <!-- The heading changes to "Edit content" when editing. -->
@@ -114,7 +128,31 @@
         <div id="content-table" class="table-wrap"></div>
       </div>
     </section>
+
+    <!-- Use case "Manage Student Profiles": the student list, adding and editing students. -->
+    <section id="view-students" hidden>
+      <div class="card narrow">
+        <h2>Add a student</h2>
+        <!-- The form to add a student (the server gives the default level and sensory settings). -->
+        <form id="admin-student-form" class="form-grid">
+          <label>Name <input name="name" required maxlength="100"></label>
+          <label>Class group <input name="classGroup" maxlength="50" placeholder="e.g. Morning"></label>
+          <button type="submit">Add student</button>
+        </form>
+        <!-- Messages such as "Student added" or errors. -->
+        <p id="admin-student-message" class="message"></p>
+      </div>
+      <div class="card">
+        <h2>Student profiles</h2>
+        <!-- Messages from the table. -->
+        <p id="students-message" class="message"></p>
+        <!-- The student table (filled in by admin.js). -->
+        <div id="students-table" class="table-wrap"></div>
+        <p class="hint">Activities, levels, sensory settings, progress and reports are managed by teachers on the Teacher Dashboard.</p>
+      </div>
+    </section>
   </main>
+  </div>
 
   <!-- The pop-up box for resetting a password. -->
   <dialog id="password-dialog">
@@ -125,6 +163,22 @@
       <div class="actions">
         <button type="submit" value="save">Save password</button>
         <button type="button" class="secondary" id="password-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The pop-up box for editing a student's profile. -->
+  <dialog id="student-dialog">
+    <form id="student-edit-form" method="dialog">
+      <h2>Edit student profile</h2>
+      <div class="form-grid">
+        <label>Name <input name="name" required maxlength="100"></label>
+        <label>Class group <input name="classGroup" maxlength="50"></label>
+      </div>
+      <p id="student-edit-message" class="message"></p>
+      <div class="actions">
+        <button type="submit" value="save">Save profile</button>
+        <button type="button" class="secondary" id="student-edit-cancel">Cancel</button>
       </div>
     </form>
   </dialog>
