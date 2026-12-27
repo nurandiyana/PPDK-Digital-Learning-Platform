@@ -26,9 +26,30 @@ const dashboardConfig = {
     activityIdMaxLength: 64,          // longest activity id allowed
   },
 
+  // How the teacher's choices reach the child: the child interface (Member 2) keeps its sensory
+  // settings in its own format, and the activities (Member 3) take a level number from 1 to 5.
+  childInterface: {
+    // A difficulty level becomes its place in difficultyLevels (easy = 1, medium = 2, hard = 3),
+    // never more than the highest level the activities accept.
+    maxActivityLevel: 5,
+    // The child interface's text sizes for each fontSize option.
+    textSize: { normal: '20px', large: '24px', 'extra-large': '28px' },
+    // Colour themes that turn on the child interface's high-contrast look.
+    contrastThemes: ['high-contrast'],
+    // Colour themes and animation choices that turn on the child interface's calm mode.
+    calmThemes: ['calm'],
+    calmAnimations: ['none'],
+  },
+
   // Settings for the Progress Tracker.
   progress: {
     recentResultsLimit: 10,   // how many of the latest results the progress page shows
+    // The rewards (badges) Member 3's activities give, with the name the teacher sees.
+    // A new badge only needs a line here to get a friendly name (unknown ones are still counted).
+    rewardNames: {
+      'perfect-star': '⭐ Perfect star',      // finished with every answer right first time
+      'never-give-up': '💪 Never give up',    // finished after trying again
+    },
   },
 
   // Settings for the Report Generator.

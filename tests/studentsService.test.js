@@ -6,7 +6,7 @@ const test = require('node:test');
 // Node's built-in assertions (checks that fail the test if wrong).
 const assert = require('node:assert/strict');
 // The code being tested.
-const { createStudentsService, validateSensory, defaultSensory } = require('../backend/src/modules/students/studentsService');
+const { createStudentsService, validateSensory, defaultSensory, activityLevel, toChildSensory } = require('../backend/src/modules/students/studentsService');
 // The in-memory student store used instead of a database.
 const { createMemoryStudentRepo } = require('../backend/src/repositories/memoryStudentRepo');
 // The dashboard settings.
@@ -135,4 +135,36 @@ test('adding a sensory option only needs a change in the config', () => {
   assert.equal(validateSensory({ colourTheme: newTheme }).length, 1);
   // With the new config, the same code accepts it.
   assert.deepEqual(validateSensory({ colourTheme: newTheme }, extended), []);
+});
+
+test('the child view turns the teacher choices into the child page and activity formats', () => {
+  // A store with one student set to "medium", calm colours and large text.
+  const repo = createMemoryStudentRepo([{ id: 's1', name: 'Aina', difficultyLevel: 'medium', assignedActivities: ['numeracy-counting'],
+    sensory: { soundOn: false, volume: 0.4, animations: 'reduced', fontSize: 'large', colourTheme: 'calm' } }]);
+  // The service on that store.
+  const service = createStudentsService(repo);
+  // The child's view of their own profile.
+  const view = service.getChildView('s1').data;
+  // "medium" is level 2 for Member 3's activities.
+  assert.equal(view.level, 2);
+  // Their assigned activities are passed on.
+  assert.deepEqual(view.assignedActivities, ['numeracy-counting']);
+  // The sensory settings use the child page's own names and values (Member 2's "ppdk_sensory").
+  assert.deepEqual(view.sensory, { sound: false, volume: '0.4', textSize: '24px', contrast: false, calm: true });
+  // No student linked to the account: not found.
+  assert.equal(service.getChildView(null).status, 404);
+});
+
+test('activity levels and text sizes come from the config, so a new level needs no code change', () => {
+  // An unknown level starts at 1.
+  assert.equal(activityLevel('unknown'), 1);
+  // A config with a fourth difficulty level and a top activity level of 3.
+  const extended = { ...dashboardConfig, difficultyLevels: [...dashboardConfig.difficultyLevels, 'expert'],
+    childInterface: { ...dashboardConfig.childInterface, maxActivityLevel: 3 } };
+  // "expert" would be level 4, but is capped at the activities' highest level.
+  assert.equal(activityLevel('expert', extended), 3);
+  // High contrast turns on the child page's contrast mode.
+  assert.equal(toChildSensory({ colourTheme: 'high-contrast', fontSize: 'normal' }).contrast, true);
+  // Turning animations off turns on calm mode.
+  assert.equal(toChildSensory({ colourTheme: 'default', animations: 'none' }).calm, true);
 });

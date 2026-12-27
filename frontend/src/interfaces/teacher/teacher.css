@@ -1,0 +1,63 @@
+/* The Teacher Dashboard's own styles. The side menu layout comes from shared/shell.css and the
+   cards, forms, tables and buttons from shared/dashboard.css; this file only adds the parts that
+   only the teacher pages use. */
+
+/* A heading with a button on the same line (e.g. "Student profiles" and "+ Add a student"). */
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.row-head h2 { margin: 0; }
+
+/* The student chooser on the left and the student's page on the right. */
+.picker-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.picker-layout > .card { margin: 0; }
+
+/* On small screens the chooser goes above the page. */
+@media (max-width: 900px) { .picker-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* The list of students to choose from. */
+.pick { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+
+/* One student: name on the left, a short note on the right. */
+.pick a { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; color: var(--text); font-weight: 800; text-decoration: none; }
+.pick a small { color: var(--muted); font-weight: 700; }
+
+/* Hovering a student. */
+.pick a:hover { background: var(--accent-soft); }
+
+/* The chosen student: a blue pill. */
+.pick a[aria-current="page"] { background: var(--accent); color: #fff; }
+.pick a[aria-current="page"] small { color: rgba(255, 255, 255, .85); }
+
+/* The difficulty level buttons (Easy / Medium / Hard), in a soft blue track like the tabs. */
+.levels { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 0; margin: 0; border-radius: 999px; background: var(--accent-soft); }
+
+/* Each level is a radio button shown as a pill. */
+.levels label { position: relative; flex-direction: row; padding: 7px 18px; border-radius: 999px; color: var(--accent-dark); font-weight: 800; cursor: pointer; }
+
+/* The real radio button: invisible but still there for the keyboard and screen readers. */
+.levels input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* The chosen level: a blue pill. */
+.levels label:has(input:checked) { background: var(--accent); color: #fff; }
+
+/* A keyboard outline on the pill, because the radio itself is invisible. */
+.levels label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* The activity tick-boxes, as cards in a grid. */
+.activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+
+/* One activity card: tick-box, icon, title and category. */
+.activity-option { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--line-soft); border-radius: 14px; color: var(--text); cursor: pointer; }
+.activity-option small { display: block; color: var(--muted); font-weight: 700; }
+
+/* A ticked activity gets a blue border and a light blue background. */
+.activity-option:has(input:checked) { border-color: var(--accent); background: #f3fafd; }
+
+/* The rewards a student earned, as small yellow labels. */
+.rewards { display: flex; flex-wrap: wrap; gap: 8px; }
+.reward { padding: 6px 12px; border-radius: 12px; background: #ffefc7; color: #7d4b00; font-weight: 800; font-size: .9rem; }
+
+/* Cards placed one under the other in the progress and report pages. */
+#progress-panel .card:last-child, #report-output .card:last-child { margin-bottom: 0; }
+
+/* Text only for screen readers (e.g. the "Difficulty level" name of the level buttons). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

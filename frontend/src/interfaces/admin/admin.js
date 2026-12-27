@@ -1,5 +1,6 @@
-// Admin Interface page (Member 4): manage user accounts and roles, and manage learning
-// content (images, audio and activity templates), including publishing and retiring it.
+// Admin Interface page (Member 4). One section per use case of the Administrator (Assignment 1, Figure 8.0):
+//   Manage User Accounts (accounts and roles), Manage Activity Content (images, audio and activity
+//   templates) and Manage Student Profiles (the student list, adding and editing students).
 // The page only shows data and sends changes; every rule is checked by the server.
 
 // The function that talks to the server, and the address helper.
@@ -8,6 +9,9 @@ import { api, queryString } from '../../services/apiClient.js';
 import { el, replace, showMessage, withFeedback, formatDate, label, select, table, setupNavigation } from '../../shared/ui.js';
 // The logged-in account: greeting, name and the Log out button.
 import { setupAccount } from '../../shared/account.js';
+
+// The title shown in the top bar for each section.
+const VIEW_TITLES = { users: 'User accounts & roles', content: 'Learning content', students: 'Student profiles' };
 
 // The dashboard settings from the server (roles, content types, categories...).
 let settings;
@@ -19,6 +23,8 @@ let users = [];
 let contentItems = [];
 // The id of the content item being edited (null = adding a new one).
 let editingId = null;
+// Shows one section of the page (set up in init()).
+let show = () => {};
 
 // Short names for the parts of the page used often.
 const usersTable = document.getElementById('users-table');
@@ -179,6 +185,110 @@ function setupAddUser() {
   replace(roleFilter, el('option', { value: '' }, 'All roles'), settings.users.roles.map((r) => el('option', { value: r }, label(r))));
   // Reload the table when the filter changes.
   roleFilter.addEventListener('change', () => loadUsers().catch((e) => showMessage(usersMessage, e.message, 'error')));
+}
+
+// ---------- Student profiles ----------
+
+// Loads the students and the child accounts, then redraws the student table.
+async function loadStudents() {
+  // The students and every child account, at the same time.
+  const [list, children] = await Promise.all([api('GET', '/students'), api('GET', `/users${queryString({ role: 'child' })}`)]);
+  // Keep the students sorted by name.
+  students = list.sort((a, b) => a.name.localeCompare(b.name));
+  // Redraw the table, showing which students have a child login.
+  renderStudents(children);
+}
+
+// Draws the student table: name, class group, the child's login, and an Edit button.
+function renderStudents(children) {
+  // Finds the child account linked to a student, if there is one.
+  const loginOf = (id) => children.find((u) => u.studentId === id);
+  // Draw the table.
+  replace(document.getElementById('students-table'), table([
+    { header: 'Name', cell: (s) => s.name },
+    { header: 'Class group', cell: (s) => s.classGroup || '-' },
+    // The child's username, or a link to create one.
+    { header: 'Child login', cell: (s) => {
+      // The linked account, if any.
+      const login = loginOf(s.id);
+      // Has one: show the username (and whether it is switched on).
+      if (login) return el('span', { class: `badge ${login.active ? 'active' : 'inactive'}` }, login.username);
+      // Has none: a button that opens the account form ready for this child.
+      return el('button', { type: 'button', class: 'secondary', onclick: () => createLoginFor(s) }, 'Create login');
+    } },
+    // Edit the name and class group.
+    { header: '', cell: (s) => el('button', { type: 'button', class: 'secondary', onclick: () => openStudentDialog(s) }, 'Edit profile') },
+  ], students, 'No students yet. Add one above.'));
+}
+
+// Opens the account form with "child" chosen and this student picked, so the admin only types the login.
+function createLoginFor(student) {
+  // Go to the accounts section.
+  show('users');
+  // Choose the child role (this shows and fills the student dropdown).
+  const roleSelect = document.querySelector('#add-user-form select[name="role"]');
+  roleSelect.value = 'child';
+  roleSelect.dispatchEvent(new Event('change'));
+  // Pick this student.
+  document.getElementById('add-student').value = student.id;
+  // Fill in the name and put the cursor in the username box.
+  document.querySelector('#add-user-form input[name="name"]').value = student.name;
+  document.querySelector('#add-user-form input[name="username"]').focus();
+}
+
+// Opens the pop-up box to edit a student's name and class group.
+function openStudentDialog(student) {
+  // The box, its form and message line.
+  const dialog = document.getElementById('student-dialog');
+  const form = document.getElementById('student-edit-form');
+  const message = document.getElementById('student-edit-message');
+  // Fill in the student's current details and clear any old message.
+  form.elements.name.value = student.name;
+  form.elements.classGroup.value = student.classGroup || '';
+  message.textContent = '';
+  // When the form is sent (replacing any earlier handler)...
+  form.onsubmit = (event) => {
+    // ...stop the box closing straight away...
+    event.preventDefault();
+    // ...and save, showing the error inside the box if it fails.
+    withFeedback(message, async () => {
+      // Send the changes to the server.
+      const updated = await api('PUT', `/students/${student.id}`, { name: form.elements.name.value, classGroup: form.elements.classGroup.value });
+      // Close the box, reload the table and say it worked.
+      dialog.close();
+      await loadStudents();
+      showMessage(document.getElementById('students-message'), `${updated.name}'s profile was saved.`, 'ok');
+    });
+  };
+  // Show the box.
+  dialog.showModal();
+}
+
+// The form to add a student, and the Cancel button of the edit box.
+function setupStudents() {
+  // The form and its message line.
+  const form = document.getElementById('admin-student-form');
+  const message = document.getElementById('admin-student-message');
+  // When the form is sent...
+  form.addEventListener('submit', (event) => {
+    // ...stop the browser reloading the page...
+    event.preventDefault();
+    // ...read the form...
+    const data = new FormData(form);
+    // ...and add the student, showing "added" or the error.
+    withFeedback(message, async () => {
+      // Send it to the server.
+      const added = await api('POST', '/students', { name: data.get('name'), classGroup: data.get('classGroup') });
+      // Clear the form for the next student.
+      form.reset();
+      // Reload the table.
+      await loadStudents();
+      // Say it worked.
+      showMessage(message, `${added.name} was added. A teacher can now assign their activities and level.`, 'ok');
+    });
+  });
+  // Close the edit box when Cancel is clicked.
+  document.getElementById('student-edit-cancel').addEventListener('click', () => document.getElementById('student-dialog').close());
 }
 
 // ---------- Learning content ----------
@@ -368,13 +478,19 @@ async function init() {
     settings = await api('GET', '/settings');
     // Load the students (for child accounts).
     students = await api('GET', '/students');
-    // Set up the account form and the content form.
+    // Set up the account form, the content form and the student form.
     setupAddUser();
     setupContent();
+    setupStudents();
     // Close the password box when Cancel is clicked.
     document.getElementById('password-cancel').addEventListener('click', () => document.getElementById('password-dialog').close());
-    // Set up the top navigation.
-    const show = setupNavigation();
+    // Set up the side menu: each section updates the title, and the student list reloads when opened.
+    show = setupNavigation((name) => {
+      // Show the section's name in the top bar.
+      document.getElementById('page-title').textContent = VIEW_TITLES[name];
+      // The student list always shows the latest students and child logins.
+      if (name === 'students') loadStudents().catch((e) => showMessage(document.getElementById('students-message'), e.message, 'error'));
+    });
     // Load both tables.
     await Promise.all([loadUsers(), loadContent()]);
     // Start on the accounts section.

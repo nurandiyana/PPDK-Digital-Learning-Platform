@@ -15,6 +15,7 @@ function publicSettings(config) {
     difficultyLevels: config.difficultyLevels,                       // for the difficulty dropdown
     sensorySettings: config.sensorySettings,                         // for the sensory settings form
     student: config.student,                                         // student field limits
+    progress: { rewardNames: config.progress.rewardNames },         // the names of the rewards on the progress page
     users: {
       roles: config.users.roles,                                     // for the role dropdown
       passwordMinLength: config.users.passwordMinLength,             // shown as a hint on the form
