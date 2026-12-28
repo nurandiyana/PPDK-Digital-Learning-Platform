@@ -18,16 +18,20 @@ Implemented, not just claimed: the checks below are automated tests.
 - Login page `frontend/src/interfaces/login/` — logs in, saves the token, redirects each
   role to its own interface; `apiClient.js` attaches the token to every request and
   sends the user back to login on 401. The offline sync manager sends it too.
-  The page uses the child interface's design tokens (`login.css`), premium-polished:
-  double-bezel card (Stitch concept `projects/5275480679623711660` as reference),
-  role chips, button-in-button arrow, staggered entrance, show/hide password,
-  `aria-live` error box, and it honours the child's saved sensory settings
-  (`ppdk_sensory`: text size + high contrast).
+  The page uses the ocean design shared with the child, teacher and admin interfaces
+  (`login.css` copies their tokens: cream page, ocean-blue top bar and hero banner
+  with wave and floating owl, Fredoka headings), role chips in the shared tint
+  colours, guidance placeholders, show/hide password, an `aria-live` error box, a red
+  Log out button on this page, and it honours the child's saved sensory settings
+  (`ppdk_sensory`: text size + high contrast). It also revalidates who is logged in
+  every time the page is shown again (`pageshow`), so pressing browser Back after
+  switching accounts can never show a previous account's name, and auth responses
+  are sent with `Cache-Control: no-store`.
 - Password hashes are never stored in plain text and never included in any response.
 
 ## Evidence (tests)
 
-`tests/auth.test.js` (run with the full suite: `node --test 'tests/*.test.js'` → **76 pass, 0 fail**):
+`tests/auth.test.js` (run with the full suite: `node --test 'tests/*.test.js'` → **105 pass, 0 fail**):
 
 1. Correct login works for admin, teacher and child; response contains no password hash.
 2. Wrong password, unknown username, and a deactivated account all get 401 with the
@@ -37,18 +41,23 @@ Implemented, not just claimed: the checks below are automated tests.
    Admin adding content → 201. Child reading published content → 200.
 4. `/api/auth/me` returns the logged-in user (no hash); after logout the same token
    gets 401 everywhere.
-5. The login page is served by the demo server.
+5. `/api/auth/me` returns the right user for **every** account (admin, teacher,
+   child), including when tokens are interleaved after account switching — a token
+   never answers with another account's name.
+6. Logging out kills only that account's token; another account's token still works.
+7. Auth responses (`/login`, `/me`) carry `Cache-Control: no-store`, so a browser or
+   proxy on a shared device never replays one user's identity answer to the next.
+8. The login page is served by the demo server.
 
 ## Screenshots (captured from the running demo server)
 
 - `evidence-security-01-login.png` — the login page.
 - `evidence-security-02-wrong-password.png` — wrong password rejected (same generic message).
 - `evidence-security-03-inactive-account.png` — deactivated teacher account rejected.
-- `evidence-security-04-teacher-login.png` — successful teacher login lands on the Teacher Dashboard.
-- `evidence-security-05-role-access.png` — live API responses: no token → 401, child token
+- `evidence-security-04-role-access.png` — live API responses: no token → 401, child token
   on admin/staff routes → 403, admin token → 200.
-- `evidence-security-06-test-results.png` (+ `evidence-security-test-results.txt`) — auth test
-  run: 5 pass with per-test timings, plus login-endpoint timing (~42–46 ms after the first
+- `evidence-security-05-test-results.png` (+ `evidence-security-test-results.txt`) — auth test
+  run: 8 pass with per-test timings, plus login-endpoint timing (~46–47 ms after the first
   request; mostly scrypt hashing by design).
 
 ## How to demo it
@@ -60,6 +69,9 @@ Implemented, not just claimed: the checks below are automated tests.
 3. Log in as `aina` (child) → she lands on the child page, and the tests above show her
    token being refused (403) by the staff/admin routes.
 4. Log in as `ahmad` → rejected (account deactivated).
+5. Log in as `aina`, then press the browser Back arrow → the login page revalidates
+   and shows "Already logged in as Aina (child)" with the red Log out button — never
+   a previous account's name.
 
 ## Known shortcuts (prototype scope)
 
