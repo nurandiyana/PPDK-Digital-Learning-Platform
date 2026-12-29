@@ -49,7 +49,7 @@ const STR = {
     star: 'star', stars: 'stars', point: 'point', points: 'points', done: 'Completed',
     progress: (d, n) => `${d} of ${n} activities completed`,
     friendsTitle: 'My animal friends', friendsSub: 'Finish an activity to meet a new friend', locked: 'Play to unlock',
-    reset: 'Reset my progress', logout: 'Log out', logoutConfirm: 'Log out now?', resetConfirm: 'Reset all stars and points on this device?',
+    reset: 'Reset my progress', logout: 'Log out', logoutConfirm: 'Log out now?', logoutNo: 'Stay here', resetNo: 'Keep my stars', resetYes: 'Reset', resetConfirm: 'Reset all stars and points on this device?',
     morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', friend: 'friend', owlLabel: 'PPDK Learn owl'
   },
   ms: {
@@ -63,7 +63,7 @@ const STR = {
     star: 'bintang', stars: 'bintang', point: 'mata', points: 'mata', done: 'Selesai',
     progress: (d, n) => `${d} daripada ${n} aktiviti selesai`,
     friendsTitle: 'Kawan haiwan saya', friendsSub: 'Habiskan satu aktiviti untuk berjumpa kawan baru', locked: 'Main untuk buka',
-    reset: 'Set semula kemajuan saya', logout: 'Log keluar', logoutConfirm: 'Log keluar sekarang?', resetConfirm: 'Set semula semua bintang dan mata pada peranti ini?',
+    reset: 'Set semula kemajuan saya', logout: 'Log keluar', logoutConfirm: 'Log keluar sekarang?', logoutNo: 'Kekal di sini', resetNo: 'Simpan bintang saya', resetYes: 'Set semula', resetConfirm: 'Set semula semua bintang dan mata pada peranti ini?',
     morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat malam', friend: 'kawan', owlLabel: 'Burung hantu PPDK Learn'
   }
 };
@@ -171,13 +171,21 @@ addEventListener('pageshow', () => renderHome());
 addEventListener('focus', () => renderHome());
 
 // Log out: the same function the staff pages use (shared/account.js).
-$('logoutBtn').addEventListener('click', async () => {
-  if (!confirm(t('logoutConfirm'))) return;
+$('logoutBtn').addEventListener('click', () => {
+  $('logoutDialog').returnValue = '';
+  $('logoutDialog').showModal();
+});
+$('logoutDialog').addEventListener('close', async () => {
+  if ($('logoutDialog').returnValue !== 'yes') return;
   const { logOut } = await import('../../shared/account.js');
   await logOut();
 });
 $('resetBtn').addEventListener('click', () => {
-  if (confirm(t('resetConfirm'))) { KIDS.save({ points: 0, done: {} }); renderHome(); }
+  $('resetDialog').returnValue = '';
+  $('resetDialog').showModal();
+});
+$('resetDialog').addEventListener('close', () => {
+  if ($('resetDialog').returnValue === 'yes') { KIDS.save({ points: 0, done: {} }); renderHome(); }
 });
 $('heroOwl').addEventListener('click', () => { FB.unlock(); owlReact($('heroOwl'), 'cheer'); FB.play('good'); });
 

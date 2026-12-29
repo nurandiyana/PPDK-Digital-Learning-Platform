@@ -109,6 +109,24 @@
     </footer>
   </main>
 
+  <dialog id="logoutDialog" class="ask" aria-labelledby="logoutTitle">
+    <img src="favicon.png?v=2" alt="">
+    <h2 id="logoutTitle" data-i18n="logoutConfirm">Log out now?</h2>
+    <form method="dialog">
+      <button value="no" data-i18n="logoutNo" autofocus>Stay here</button>
+      <button value="yes" class="yes" data-i18n="logout">Log out</button>
+    </form>
+  </dialog>
+
+  <dialog id="resetDialog" class="ask" aria-labelledby="resetTitle">
+    <img src="favicon.png?v=2" alt="">
+    <h2 id="resetTitle" data-i18n="resetConfirm">Reset all stars and points on this device?</h2>
+    <form method="dialog">
+      <button value="no" data-i18n="resetNo" autofocus>Keep my stars</button>
+      <button value="yes" class="yes" data-i18n="resetYes">Reset</button>
+    </form>
+  </dialog>
+
   <script src="art.js"></script>
   <script src="feedback.js"></script>
   <script src="rewards-ui.js"></script>

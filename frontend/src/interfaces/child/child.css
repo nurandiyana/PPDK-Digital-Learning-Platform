@@ -367,3 +367,12 @@ body .topbar .topbar-inner { width: 100%; padding: .6rem max(1rem, env(safe-area
   body #main .hero { margin-inline: calc(-1 * clamp(1.5rem, 4vw, 5rem)); padding-inline: clamp(1.5rem, 4vw, 5rem); }
   body #main #menu.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 }
+/* Log out pop-up. */
+.ask { width: min(22rem, calc(100vw - 2rem)); padding: 1.5rem 1.25rem; text-align: center; color: var(--ink); background: var(--surface); border: 0; border-radius: 1.6rem; box-shadow: 0 16px 48px rgba(11, 37, 69, .35); }
+.ask::backdrop { background: rgba(11, 37, 69, .55); }
+.ask img { width: 5rem; height: 5rem; }
+.ask h2 { margin: .5rem 0 1.1rem; font-size: 1.35rem; }
+.ask form { display: flex; flex-wrap: wrap; gap: .75rem; }
+.ask button { flex: 1; min-width: 8rem; min-height: 3rem; font: inherit; font-weight: 800; color: var(--primary); background: transparent; border: 3px solid var(--primary); border-radius: 999px; cursor: pointer; }
+.ask button.yes { color: #fff; background: var(--primary); }
+body.contrast .ask { border: 3px solid #000; }
