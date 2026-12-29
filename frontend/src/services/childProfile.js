@@ -47,10 +47,16 @@ export function applyTeacherSensory(teacherSensory) {
 // The child's profile from the server, or null (not logged in as a child, offline...).
 export let profile = null;
 
-// Only ask when someone is logged in (a page opened without login keeps working as before).
-if (localStorage.getItem('ppdk_token')) {
-  // Ask the server; any problem (offline, wrong role) just leaves profile as null.
-  try { profile = await api('GET', '/me'); } catch { profile = null; }
+const token = localStorage.getItem('ppdk_token');
+if (token) {
+  try {
+    profile = await api('GET', '/me');
+    // Keep a copy for offline use, tied to this login so another account never gets it.
+    save('ppdk_profile', { token, profile });
+  } catch {
+    const saved = readSaved('ppdk_profile');
+    profile = saved && saved.token === token ? saved.profile : null;
+  }
 }
 
 // Copy the teacher's sensory settings before the child page reads its settings.

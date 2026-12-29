@@ -110,6 +110,39 @@
       body .hero-title h1 { font-size: 1.3rem; }
       body .hero-title .bubble { width: 42px; height: 42px; border-width: 3px; }
     }
+    /* Offline and synchronisation notification */
+#saveNotice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  width: max-content;
+  max-width: 90%;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: #e0f2fe;
+  color: #075985;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+#saveNotice[hidden] {
+  display: none;
+}
+
+#saveNotice.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+#saveNotice.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
   </style>
   <link rel="stylesheet" href="../interfaces/child/activity-theme.css">
 </head>
@@ -143,6 +176,8 @@
 
   <!-- The category icons, shared with the child homepage. -->
   <script src="../interfaces/child/art.js"></script>
+
+  <div id="saveNotice" role="status" aria-live="polite" hidden></div>
   <script src="core/activity-base.js"></script>
   <script src="core/rewards.js"></script>
   <script src="core/activity-runner.js"></script>
@@ -178,9 +213,91 @@
     var menu = document.getElementById('menu');
     var stage = document.getElementById('stage');
     var statusBox = document.getElementById('status');
+    var saveNotice = document.getElementById('saveNotice');
+    var noticeTimer;
     var resultBox = document.getElementById('result');
     var levelBox = document.getElementById('level');
     var singleActivity = false;
+    function showSaveNotice(message, type) {
+  saveNotice.textContent = message;
+  saveNotice.className = type || '';
+  saveNotice.hidden = false;
+
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(function () {
+    saveNotice.hidden = true;
+  }, 4500);
+}
+
+        // Member 5's offline modules: service worker, device storage, auto-sync and timing.
+    var offline = Promise.all([
+      import('../offline/registerSW.js'),
+      import('../offline/syncQueue.js'),
+      import('../offline/syncManager.js'),
+      import('../offline/performance.js')
+    ]).then(function (m) {
+      var api = Object.assign({}, m[0], m[1], m[2], m[3]);
+      api.registerServiceWorker();
+      // Update the message when a waiting result is sent later.
+      api.onSyncDone(function (sent) {
+  if (sent.accepted.length) {
+    statusBox.textContent = 'Saved to server.';
+    showSaveNotice('Your results have been synced successfully!', 'success');
+  }
+});
+      api.startAutoSync();
+      window.ppdkStats = api.getStats;
+      return api;
+    });
+    offline.catch(function () { console.warn('Offline modules not loaded'); });
+
+    // The logged-in child's id: from the link, else from the profile saved on this device.
+    function studentId() {
+      if (params.get('student')) return params.get('student');
+      try {
+        var saved = JSON.parse(localStorage.getItem('ppdk_profile'));
+        if (saved && saved.token === localStorage.getItem('ppdk_token')) return saved.profile.studentId;
+      } catch (e) { /* no saved profile */ }
+      return 'demo-student';
+    }
+
+    function saveResult(result) {
+  offline.then(function (api) {
+    return api.addResult(result).then(api.syncNow).then(function (sent) {
+      if (sent && sent.accepted.indexOf(result.clientResultId) !== -1) {
+        statusBox.textContent = 'Saved to server.';
+        showSaveNotice('Your result has been saved successfully!', 'success');
+      } else {
+        statusBox.textContent = 'Saved on this device. It will be sent when you are online and logged in.';
+        showSaveNotice(
+          'Your result has been saved on this device. It will sync when you are back online.',
+          'warning'
+        );
+      }
+
+      var stats = api.getStats();
+
+      if (debug && stats) {
+        statusBox.textContent += ' Feedback time (ms): average ' +
+          stats.average.toFixed(1) +
+          ', 95th percentile ' +
+          stats.p95.toFixed(1) +
+          ', taps ' +
+          stats.count + '.';
+      }
+    });
+  }).catch(function () {
+    PPDKRunner.postResult(result)
+      .then(function () {
+        statusBox.textContent = 'Saved to server.';
+        showSaveNotice('Your result has been saved successfully!', 'success');
+      })
+      .catch(function () {
+        statusBox.textContent = 'This result could not be saved.';
+        showSaveNotice('Sorry! Your result could not be saved.', 'warning');
+      });
+  });
+}
 
     // Puts the category icon from art.js in a circle. The emoji is used if there is no drawing.
     function setIcon(el, cat, emoji) {
@@ -236,12 +353,14 @@
       setHeader(activity.title, activity.icon, activity.category, null);
       window.scrollTo(0, 0);
       PPDKRunner.start(stage, activity.id, {
-        studentId: params.get('student') || 'demo-student',
-        level: level,
+        studentId: studentId(),        level: level,
         // Opened from the homepage with only one activity: Back returns to the homepage.
         onExit: function () { if (singleActivity) goHome(); else showMenu(); },
         onFeedback: function (evt) {
           if (evt.correct) feedback('correct', evt.button); else feedback('wrong');
+                    // Time from the tap to the next screen frame, after the feedback was shown.
+          var tap = evt.event;
+          offline.then(function (api) { api.measureFeedback(tap); }).catch(function () {});
         },
         onComplete: function (result) {
           feedback('complete');
@@ -249,11 +368,7 @@
             resultBox.textContent = JSON.stringify(result, null, 2);
             resultBox.hidden = false;
           }
-          PPDKRunner.postResult(result).then(function (saved) {
-            statusBox.textContent = 'Saved to server. Server-confirmed points: ' + saved.result.points;
-          }).catch(function () {
-            statusBox.textContent = 'Server not reachable. Result kept for the offline sync queue.';
-          });
+                    saveResult(result);
         }
       });
     }

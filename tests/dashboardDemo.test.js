@@ -188,7 +188,7 @@ test('one platform: teacher settings reach the child, and every result reaches t
   const before = (await (await as(siti, 'GET', '/api/progress/stu-aina')).json()).totals.points;
   // She finishes a round in Member 3's activity page (no token, as Member 3's page sends none).
   const round = await call('/api/learning/results', {
-    method: 'POST', headers: { Authorization: '', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: `Bearer ${aina}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ clientResultId: 'test-round-1', studentId: 'stu-aina', activityId: 'numeracy-counting', category: 'numeracy',
       level: 2, totalQuestions: 5, solved: 5, firstTryCorrect: 5, attempts: 5 }),
   });
@@ -196,7 +196,7 @@ test('one platform: teacher settings reach the child, and every result reaches t
   // The points Member 3's reward rules gave her.
   const { result } = await round.json();
   // A result from a tablet that was offline arrives through Member 5's sync.
-  const sync = await as(aina, 'POST', '/api/sync', { results: [{ id: 'test-sync-1', studentId: 'stu-aina', activityId: 'literacy-letter-match',
+  const sync = await as(siti, 'POST', '/api/sync', { results: [{ id: 'test-sync-1', studentId: 'stu-aina', activityId: 'literacy-letter-match',
     correct: true, attempts: 1, points: 10, timestamp: new Date(SEED_NOW).toISOString() }] });
   assert.deepEqual((await sync.json()).accepted, ['test-sync-1']);
   // The teacher's Progress page now includes both, straight away (one shared result store).
@@ -205,4 +205,25 @@ test('one platform: teacher settings reach the child, and every result reaches t
   // The round's reward (Member 3's badge) shows on the progress page too.
   const rewards = (await (await as(siti, 'GET', '/api/progress/stu-aina')).json()).rewards;
   assert.ok(rewards['perfect-star'] >= 1);
+});
+test('results are protected: login needed, and a child can only use their own', async (t) => {
+  const { call, passwords } = await start(t);
+  const { token } = await (await call('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'aina', password: passwords.aina }),
+  })).json();
+  const send = (auth, studentId, path = '/api/learning/results') => call(path, {
+    method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clientResultId: `guard-${studentId}`, studentId, activityId: 'numeracy-counting', category: 'numeracy',
+      level: 1, totalQuestions: 5, solved: 5, firstTryCorrect: 5, attempts: 5 }),
+  });
+  const aina = `Bearer ${token}`;
+  assert.equal((await send('', 'stu-aina')).status, 401);
+  assert.equal((await send(aina, 'stu-mei')).status, 403);
+  assert.equal((await send(aina, 'stu-aina')).status, 201);
+  assert.equal((await send(aina, 'stu-aina', '/API/Learning/Results/')).status, 200); // same rules for other spellings
+  assert.equal((await send(aina, 'stu-mei', '/API/Learning/Results/')).status, 403);
+  const read = (id) => call(`/api/learning/results/${id}`, { headers: { Authorization: aina } });
+  assert.equal((await read('stu-aina')).status, 200);
+  assert.equal((await read('stu-mei')).status, 403);
+  assert.equal((await send(aina, 'stu-aina', '/api/sync')).status, 403);
 });

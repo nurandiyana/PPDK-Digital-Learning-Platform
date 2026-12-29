@@ -77,14 +77,24 @@ function createDemoApp(seed = createDashboardSeed()) {
     : auth.requireLogin(req, res, () => auth.requireRole('admin')(req, res, next))), createContentRouter(contentRepo, dashboardConfig));
   // The logged-in child's own level, activities and the teacher's sensory settings (read by the child interface).
   app.use('/api/me', auth.requireLogin, auth.requireRole('child'), createChildRouter(studentRepo, dashboardConfig));
-  // Activities (Member 3): the list of activity files and saving finished rounds, into the SAME result store
-  // the progress pages read. No login guard, like Member 3's own demo server: the activity pages send no token yet.
-  app.use('/api/learning', createLearningActivityRouter(resultRepo, {
-    activitiesDir: path.join(FRONTEND_DIR, 'src', 'activities'), // where the activity files are
-    publicPath: '/src/activities',                               // the web address of that folder
-  }));
-  // Offline sync (Member 5): results saved on a tablet while offline arrive here, into the same store.
-  app.use('/api/sync', auth.requireLogin, createSyncRouter(resultRepo));
+    // Results need a login (the activity list stays open). A child may only send or read their own.
+    const ownResultsOnly = (req, res, next) => {
+      if (req.user.role !== 'child') return next();
+      const own = req.method === 'POST'
+        ? req.body?.studentId === req.user.studentId
+        : req.path === `/${encodeURIComponent(req.user.studentId)}`;
+      return own ? next() : res.status(403).json({ error: 'you do not have permission to do that' });
+    };
+    app.use('/api/learning/results', auth.requireLogin, ownResultsOnly);
+    // Activities (Member 3): the list of activity files and saving finished rounds, into the SAME result store
+    // the progress pages read. Offline results (Member 5) are sent here too, so the server recomputes points.
+    app.use('/api/learning', createLearningActivityRouter(resultRepo, {
+      activitiesDir: path.join(FRONTEND_DIR, 'src', 'activities'), // where the activity files are
+      publicPath: '/src/activities',                               // the web address of that folder
+    }));
+    // Batch import of results (Member 5).
+    // Staff only: this route stores the points it is given, so child accounts must not use it.
+    app.use('/api/sync', ...staffOnly, createSyncRouter(resultRepo));
   // Any other /api address does not exist: answer with JSON instead of an HTML page.
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   // Serve the web pages from the frontend folder.

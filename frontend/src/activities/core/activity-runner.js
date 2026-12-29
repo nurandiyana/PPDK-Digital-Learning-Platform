@@ -165,7 +165,7 @@
       var latency = performance.now() - (evt && evt.timeStamp ? evt.timeStamp : performance.now());
       if (isFinite(latency) && latency >= 0) maxLatency = Math.max(maxLatency, Math.round(latency * 10) / 10);
       if (typeof options.onFeedback === 'function') {
-        options.onFeedback({ correct: correct, revealed: revealed, activityId: activityId, level: level, question: q, button: button });
+        options.onFeedback({ correct: correct, revealed: revealed, activityId: activityId, level: level, question: q, button: button, event: evt });
       }
 
       if (correct) next(1000);
@@ -232,11 +232,20 @@
     return { destroy: function () { finished = true; clearTimeout(timer); container.innerHTML = ''; } };
   }
 
-  // Sends a finished result to the server. Rejects when offline so Member 5's queue can keep it.
+  // JSON headers plus the login token (Member 1), when there is one.
+  function authHeaders() {
+    var headers = { 'Content-Type': 'application/json' };
+    var token = null;
+    try { token = root.localStorage.getItem('ppdk_token'); } catch (e) { /* storage blocked */ }
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return headers;
+  }
+
+  // Sends a finished result to the server.
   function postResult(result, endpoint) {
     return fetch(endpoint || '/api/learning/results', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify(result)
     }).then(function (res) {
       if (!res.ok) throw new Error('Server rejected the result (' + res.status + ')');
