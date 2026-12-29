@@ -3,6 +3,20 @@
 CKS221/CSE341 Software Architecture and Design – Assignment 2 (Group 14)
 Quality-driven prototype based on our Assignment 1 architecture (4+1 View Model).
 
+## How to run
+Requirements: Node.js (with npm).
+
+```
+npm install
+npm start
+```
+
+1. Open `http://localhost:3000/src/interfaces/login/`.
+2. The terminal prints the sample usernames and passwords. **Passwords change every time the server starts.**
+3. To run the tests: `npm test`.
+
+Prototype limitations: data and login sessions are kept in memory, so restarting the server resets the sample data and you must log in again. Results still waiting on a device are sent after logging in again.
+
 ## Folder structure
 ```
 frontend/   Presentation layer (child, teacher, admin interfaces, activities, offline code)
@@ -35,4 +49,3 @@ docs/       Evidence (screenshots, test results), notes
 4. Pull the latest `main` before you start work each day.
 5. Never commit `node_modules/` or passwords.
 6. Every member must collect evidence for their quality attribute (screenshots, test results, timings) and save it in `docs/`.
-7. Follow `docs/shared-rules.md` so our parts fit together.
