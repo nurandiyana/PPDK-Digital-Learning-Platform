@@ -38,11 +38,23 @@
     return 'r-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
+  // The child's sound settings, saved by the child page under "ppdk_sensory" (same rule as feedback.js).
+  function soundSettings() {
+    var s = {};
+    try { s = JSON.parse(root.localStorage.getItem('ppdk_sensory')) || {}; } catch (e) { /* use defaults */ }
+    var volume = s.volume === undefined ? 1 : Number(s.volume);
+    return { on: s.sound !== false && volume > 0, volume: volume };
+  }
+
   function speak(text) {
     try {
+      var sound = soundSettings();
       if (root.speechSynthesis && text) {
         root.speechSynthesis.cancel();
-        root.speechSynthesis.speak(new root.SpeechSynthesisUtterance(text));
+        if (!sound.on) return;
+        var message = new root.SpeechSynthesisUtterance(text);
+        message.volume = sound.volume;
+        root.speechSynthesis.speak(message);
       }
     } catch (e) { /* audio is optional */ }
   }
