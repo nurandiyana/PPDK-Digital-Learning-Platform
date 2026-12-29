@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #tap { width: 260px; height: 260px; font-size: 2rem; border-radius: 24px; border: 4px solid #14213d; background: #fff; touch-action: manipulation; }
+        #tap.good { background: #2e9e5b; color: #fff; }
+    </style>
+</head>
+<body>
+<h1>Feedback latency test</h1>
+<p>Tap the big button (a touchscreen is best). Goal: every tap under 100 ms.</p>
+<button id="tap">Tap me</button>
+<p><button id="auto">Auto-run 30 taps</button> <button id="reset">Reset</button></p>
+<pre id="stats">No taps yet.</pre>
+<script type="module">
+    import { measureFeedback, onSample, getStats, resetStats } from './src/offline/performance.js';
+    const tap = document.getElementById('tap'), out = document.getElementById('stats');
+    let ctx;
+    function beep() {
+      try {
+        ctx ??= new AudioContext();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 660; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.2, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        o.start(); o.stop(ctx.currentTime + 0.2);
+      } catch { /* audio not available */ }
+    }
+    tap.addEventListener('pointerdown', (e) => {
+      tap.classList.add('good');   // visual feedback
+      beep();                      // audio feedback
+      measureFeedback(e);          // record time to the next frame
+      setTimeout(() => tap.classList.remove('good'), 150);
+    });
+    function draw() {
+      const s = getStats();
+      out.textContent = s
+        ? `Taps: ${s.count}\nAverage: ${s.average.toFixed(1)} ms\n95th percentile: ${s.p95.toFixed(1)} ms\nSlowest: ${s.max.toFixed(1)} ms\nUnder 100 ms: ${s.under100} / ${s.count}  ${s.under100 === s.count ? 'PASS' : 'FAIL'}`
+        : 'No taps yet.';
+    }
+    onSample(draw);
+    document.getElementById('reset').onclick = () => { resetStats(); draw(); };
+    document.getElementById('auto').onclick = () => {
+      let i = 0;
+      const t = setInterval(() => { tap.dispatchEvent(new PointerEvent('pointerdown')); if (++i >= 30) clearInterval(t); }, 120);
+    };
+</script>
+</body>
+</html>

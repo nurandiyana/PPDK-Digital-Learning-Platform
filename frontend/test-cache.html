@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>App shell cache test</h1>
+<p>This page was loaded at: <b id="time"></b></p>
+<p>Service worker: <b id="sw">checking...</b> | Network: <b id="net"></b></p>
+<script type="module">
+    import { registerServiceWorker } from './src/offline/registerSW.js';
+    import { isOnline, onStatusChange } from './src/offline/network.js';
+    document.getElementById('time').textContent = new Date().toLocaleTimeString();
+    const show = () => { document.getElementById('net').textContent = isOnline() ? 'ONLINE' : 'OFFLINE'; };
+    onStatusChange(show); show();
+    const reg = await registerServiceWorker();
+    document.getElementById('sw').textContent = reg ? 'registered' : 'not available';
+</script>
+</body>
+</html>

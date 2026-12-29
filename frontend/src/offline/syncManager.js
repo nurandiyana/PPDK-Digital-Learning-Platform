@@ -1,8 +1,8 @@
 // Sync Manager (client side): sends results saved on the device to the server when we are online.
-import { getPending, markSynced } from './syncQueue.js';
+import { getPending, markSynced, markRejected } from './syncQueue.js';
 import { isOnline, onStatusChange } from './network.js';
 
-let syncing = false; // prevents two syncs running at the same time
+let queue = Promise.resolve(); // syncs run one after another, never two at the same time
 const doneListeners = new Set();
 
 // Let other parts of the app (e.g. the child screen) know when a sync finished.
@@ -12,34 +12,35 @@ export function onSyncDone(fn) {
 }
 
 // Try to send everything that is waiting. Safe to call at any time.
-export async function syncNow() {
-  if (syncing || !isOnline()) return null;
-  syncing = true;
-  try {
-    const pending = await getPending();
-    if (pending.length === 0) return { accepted: [], rejected: [] };
+export function syncNow() {
+  queue = queue.then(sendPending).catch(() => null); // any failure: results stay saved on the device
+  return queue;
+}
 
-    const response = await fetch('/api/sync', {
+async function sendPending() {
+  if (!isOnline()) return null;
+  const pending = await getPending();
+  const accepted = [];
+  const rejected = [];
+  // The login token saved by Member 1's login page.
+  const token = localStorage.getItem('ppdk_token');
+  for (const record of pending) {
+    const response = await fetch('/api/learning/results', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // The login token saved by Member 1's login page (absent when not logged in).
-        ...(localStorage.getItem('ppdk_token') ? { Authorization: `Bearer ${localStorage.getItem('ppdk_token')}` } : {}),
-      },
-      body: JSON.stringify({ results: pending }),
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(record),
     });
-    if (!response.ok) return null; // server problem: keep everything, try again later
-
-    const data = await response.json();
-    await markSynced(data.accepted);
-    if (data.rejected.length) console.warn('Server rejected invalid results:', data.rejected);
-    doneListeners.forEach((fn) => fn(data));
-    return data;
-  } catch {
-    return null; // network failed: results stay in the queue, nothing is lost
-  } finally {
-    syncing = false;
+    if (response.ok) accepted.push(record.id);
+    else if (response.status === 400) rejected.push(record.id); // invalid: sending it again cannot help
+    // 401/403 (logged out, or another child's result on a shared tablet) and server errors:
+    // keep it and try again later.
   }
+  await markSynced(accepted);
+  await markRejected(rejected);
+  if (rejected.length) console.warn('Server rejected invalid results:', rejected);
+  const data = { accepted, rejected };
+  if (pending.length) doneListeners.forEach((fn) => fn(data));
+  return data;
 }
 
 // Call once when the app starts: sync when the connection returns, and retry every 30 seconds.

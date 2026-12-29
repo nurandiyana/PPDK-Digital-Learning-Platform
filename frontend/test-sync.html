@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Sync manager test</h1>
+<p>Status: <b id="net"></b> | Pending on device: <b id="pend"></b> | Saved on server: <b id="srv"></b></p>
+<button id="addBtn">Finish an activity</button>
+<button id="toggleBtn">Toggle simulated offline</button>
+<script type="module">
+    import { addResult, getPending } from './src/offline/syncQueue.js';
+    import { isOnline, onStatusChange, setSimulatedOffline } from './src/offline/network.js';
+    import { startAutoSync, onSyncDone, syncNow } from './src/offline/syncManager.js';
+    const $ = (id) => document.getElementById(id);
+    let offline = false;
+    async function show() {
+      $('net').textContent = isOnline() ? 'ONLINE' : 'OFFLINE';
+      $('pend').textContent = (await getPending()).length;
+      try { $('srv').textContent = (await (await fetch('/api/dev/results')).json()).length; }
+      catch { $('srv').textContent = 'unreachable'; }
+    }
+    onStatusChange(show);
+    onSyncDone(show);
+    startAutoSync();
+    $('addBtn').onclick = async () => {
+      await addResult({ studentId: 's1', activityId: 'counting', correct: true, attempts: 1, points: 15 });
+      await show();
+      syncNow().then(show);
+    };
+    $('toggleBtn').onclick = () => { offline = !offline; setSimulatedOffline(offline); };
+    show();
+</script>
+</body>
+</html>

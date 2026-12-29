@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Local store test</h1>
+<pre id="out">Running...</pre>
+<script type="module">
+    import { put, getAll } from './src/offline/localStore.js';
+    const out = document.getElementById('out');
+    await put('results', { id: 'test-1', studentId: 's1', activityId: 'counting', correct: true, attempts: 1, points: 15, timestamp: Date.now(), synced: false });
+    out.textContent = 'Saved results:\n' + JSON.stringify(await getAll('results'), null, 2);
+</script>
+</body>
+</html>
