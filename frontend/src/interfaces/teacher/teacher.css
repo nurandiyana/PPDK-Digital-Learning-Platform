@@ -61,3 +61,89 @@
 
 /* Text only for screen readers (e.g. the "Difficulty level" name of the level buttons). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Activity icons, same colours as the child interface. */
+.activity-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 30% 24%, var(--g1), var(--g2)); }
+.activity-icon svg { width: 66%; height: 66%; }
+.cat-literacy { --g1: #6fb2ff; --g2: #2563d9; }
+.cat-numeracy { --g1: #5fe0a5; --g2: #12a066; }
+.cat-cognitive { --g1: #ad94ff; --g2: #6844e0; }
+.cat-communication { --g1: #ffd45e; --g2: #f29200; }
+.cat-daily-living { --g1: #ff9a80; --g2: #ee4e30; }
+.cat-social { --g1: #5ddbe6; --g2: #12939f; }
+
+/* ---------- Device layouts ---------- */
+
+/* Menu icons take the colour of their link. */
+.sidebar .nav-icon { display: inline-grid; place-items: center; background: none; }
+.sidebar .nav-icon svg { display: block; width: 22px; height: 22px; }
+
+/* Padding stays inside the width, so nothing sticks out sideways. */
+body.shell *, body.shell *::before, body.shell *::after { box-sizing: border-box; }
+
+/* The phone menu button is only shown on phones. */
+.menu-toggle { display: none; }
+
+/* Tablet and phone: shared spacing, so the left and right edges line up. */
+@media (max-width: 1100px) {
+  body.shell { display: block; margin: 0; padding: 0; --gutter: 24px; }
+  body.shell .sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 12px var(--gutter); overflow: visible; }
+  body.shell .sidebar .brand { margin: 0; padding: 0; }
+  body.shell .shell-main { width: 100%; min-width: 0; margin: 0; padding: 0; }
+
+  /* The title bar, banner and page share the same left and right edges. */
+  body.shell .topbar { position: static; margin: 0; padding: 12px var(--gutter); }
+  body.shell .topbar-inner, body.shell .hero-inner { width: 100%; max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+  body.shell .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  body.shell .hero { margin: 0; padding-left: var(--gutter); padding-right: var(--gutter); border-radius: 0; }
+  body.shell main { width: 100%; max-width: none; margin: 0; padding: 20px var(--gutter) 32px; }
+}
+
+/* Tablet (e.g. iPad): a slim menu down the left side, icon above the name. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  body.shell { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; }
+  /* The side menu stays in view while the page scrolls. */
+  body.shell .skip-link { position: absolute; }
+  body.shell .sidebar { grid-column: 1; grid-row: 1; }
+  body.shell .shell-main { grid-column: 2; grid-row: 1; }
+  body.shell .sidebar { top: 0; align-self: start; height: 100vh; padding: 16px 8px; overflow-y: auto; }
+  body.shell .sidebar .brand { justify-content: center; }
+  body.shell .sidebar .brand span { display: none; }
+  body.shell .sidebar nav { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; padding: 0; }
+  body.shell .sidebar .nav-heading { display: block; margin: 8px 0 0; padding: 0; text-align: center; font-size: .65rem; line-height: 1.3; }
+  body.shell .sidebar .nav-heading ~ .nav-heading { margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .25); }
+  body.shell .sidebar nav a { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 10px 4px; border-radius: 14px; text-align: center; font-size: .75rem; line-height: 1.25; }
+  /* Buttons in tables stay on one line. */
+  body.shell .table-wrap .button { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+  body.shell .table-wrap { overflow-x: auto; }
+}
+
+/* Phone: the menu drops down from a button. */
+@media (max-width: 600px) {
+  body.shell { --gutter: 14px; }
+  body.shell .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  body.shell .menu-toggle { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #10294a; font: inherit; font-weight: 800; cursor: pointer; }
+  body.shell .sidebar nav { display: none; flex-basis: 100%; margin: 0; padding: 0; max-height: calc(100vh - 90px); overflow-y: auto; }
+  body.shell .sidebar.open nav { display: grid; gap: 4px; }
+  body.shell .sidebar nav a { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0; }
+  body.shell .sidebar .nav-heading { display: block; margin: 8px 0 2px; }
+
+  /* A shorter banner without the owl. */
+  body.shell .hero-owl { display: none; }
+  body.shell .hero h1 { font-size: 1.45rem; }
+  body.shell .hero p { font-size: .9rem; }
+
+  /* One column, with full-width buttons. */
+  body.shell main .card { padding: 16px; }
+  body.shell .form-grid, body.shell .activity-grid { grid-template-columns: minmax(0, 1fr); }
+  body.shell .actions { display: flex; flex-direction: column; align-items: stretch; }
+  body.shell .actions .button, body.shell .actions button { width: 100%; text-align: center; }
+
+  /* The student chooser becomes one row that can be swiped sideways. */
+  body.shell .pick { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 8px; }
+  body.shell .pick li { flex: none; }
+  body.shell .pick a { flex-direction: column; gap: 0; border: 2px solid var(--line-soft); }
+
+  /* Wide tables scroll inside their card instead of stretching the page. */
+  body.shell .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

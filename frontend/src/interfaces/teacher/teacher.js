@@ -22,6 +22,13 @@ import { el, replace, showMessage, withFeedback, formatDate, percent, label, sel
 // The logged-in account: greeting, name and the account menu.
 import { setupAccount } from '../../shared/account.js';
 
+// The same icon as the child's activity card: white drawing (art.js) on a coloured circle.
+function activityIcon(activity) {
+  const box = el('span', { class: `activity-icon cat-${activity.category}`, 'aria-hidden': 'true' });
+  box.innerHTML = window.PPDKArt?.cat(activity.category) || '';
+  return box;
+}
+
 // The dashboard settings from the server (difficulty levels, sensory settings, reward names...).
 let settings;
 // The list of students from the server.
@@ -109,9 +116,9 @@ function showView(view) {
   const navName = view === 'student' || view === 'add' ? 'students' : view;
   // Mark the matching link as the current page (for screen readers and styling).
   document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === navName ? 'page' : 'false'));
-  // Show the page's name in the top bar (the text of its menu link, without the icon).
+  // Show the page's name in the top bar (the text of its menu link).
   const current = document.querySelector(`[data-nav="${navName}"]`);
-  if (current) document.getElementById('page-title').textContent = current.textContent.trim().replace(/^\S+\s+/, '');
+  if (current) document.getElementById('page-title').textContent = current.textContent.trim();
   // Start each page at the top.
   window.scrollTo(0, 0);
 }
@@ -348,7 +355,8 @@ async function renderAssign(student, box) {
   const options = [
     ...activities.map((a) => el('label', { class: 'activity-option' },
       el('input', { type: 'checkbox', name: 'activity', value: a.id, checked: student.assignedActivities.includes(a.id) }),
-      el('span', {}, `${a.icon || ''} ${a.title}`, el('small', {}, label(a.category))))),
+      activityIcon(a),
+      el('span', {}, a.title, el('small', {}, label(a.category))))),
     ...unknownIds.map((id) => el('label', { class: 'activity-option' },
       el('input', { type: 'checkbox', name: 'activity', value: id, checked: true }),
       el('span', {}, id, el('small', {}, 'Not in the activity list')))),
@@ -501,7 +509,7 @@ function progressDetails(p, names) {
 // The activity titles from Member 3's list, by id.
 async function activityNames() {
   // Load the list (once) and turn it into id -> title.
-  return new Map((await loadActivities()).map((a) => [a.id, `${a.icon || ''} ${a.title}`.trim()]));
+  return new Map((await loadActivities()).map((a) => [a.id, a.title]));
 }
 
 // The main numbers of a progress summary as stat tiles.
@@ -629,10 +637,30 @@ function renderStudentReport(report, dates, names) {
       ...progressDetails(report, names)));
 }
 
+// ---------- Phone menu ----------
+
+// Sets up the drop-down menu used on phones.
+function setupMenu() {
+  const sidebar = document.querySelector('.sidebar');
+  const button = sidebar.querySelector('.menu-toggle');
+  // Opens or closes the menu, and tells screen readers which it is.
+  const setOpen = (open) => {
+    sidebar.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+  // Close after choosing a page, pressing Escape, or tapping outside the menu.
+  sidebar.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', (event) => { if (!sidebar.contains(event.target)) setOpen(false); });
+}
+
 // ---------- Start ----------
 
 // Sets up the page when it opens.
 async function init() {
+  // The menu works even if loading the data fails.
+  setupMenu();
   // Try to load everything.
   try {
     // Show who is logged in and the account menu; stop if this page is not for their role.

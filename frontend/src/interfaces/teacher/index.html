@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The title shown on the browser tab. -->
   <title>PPDK Learn - Teacher Dashboard</title>
-  <!-- An empty tab icon, so the browser does not ask the server for favicon.ico (which does not exist). -->
-  <link rel="icon" href="data:,">
+  <!-- Tab icon: the same favicon as the child interface. -->
+  <link rel="icon" type="image/png" sizes="128x128" href="../child/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="../child/favicon.png?v=2">
   <!-- The same rounded fonts as the child interface (the page still works without them). -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,16 +30,18 @@
       <img src="../../shared/assets/logo-mark.png" alt="">
       <span>PPDK Learn <small>Teacher Dashboard</small></span>
     </a>
+    <!-- Phone only: opens and closes the menu (hidden on tablets and laptops by teacher.css). -->
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="teacher-nav">Menu <span aria-hidden="true">▾</span></button>
     <!-- One link per use case of the Teacher (Assignment 1, Figure 8.0). Each link changes the #/...
          part of the address, and teacher.js shows the matching page. -->
-    <nav aria-label="Main">
+    <nav id="teacher-nav" aria-label="Main">
       <p class="nav-heading">My students</p>
-      <a href="#/students" data-nav="students"><span class="nav-icon" aria-hidden="true">🧒</span> Student profiles</a>
-      <a href="#/assign" data-nav="assign"><span class="nav-icon" aria-hidden="true">🎯</span> Activities &amp; levels</a>
-      <a href="#/sensory" data-nav="sensory"><span class="nav-icon" aria-hidden="true">🎧</span> Sensory settings</a>
+      <a href="#/students" data-nav="students"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8M18 14a7 7 0 0 1 4 6v1"/></svg></span> Student profiles</a>
+      <a href="#/assign" data-nav="assign"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg></span> Activities &amp; levels</a>
+      <a href="#/sensory" data-nav="sensory"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span> Sensory settings</a>
       <p class="nav-heading">Results</p>
-      <a href="#/progress" data-nav="progress"><span class="nav-icon" aria-hidden="true">📈</span> Progress</a>
-      <a href="#/reports" data-nav="reports"><span class="nav-icon" aria-hidden="true">📄</span> Reports</a>
+      <a href="#/progress" data-nav="progress"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></svg></span> Progress</a>
+      <a href="#/reports" data-nav="reports"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg></span> Reports</a>
     </nav>
   </aside>
 
@@ -170,6 +173,8 @@
   </div>
 
   <!-- The page code (a module, so it can import the shared helpers). -->
+  <!-- The activity icons, shared with the child interface. -->
+  <script src="../child/art.js"></script>
   <script type="module" src="teacher.js"></script>
 </body>
 </html>
