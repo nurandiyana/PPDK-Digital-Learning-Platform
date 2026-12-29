@@ -199,9 +199,24 @@ function toggleSettings(open) {
   $('settingsPanel').hidden = !open;
   $('settingsBtn').setAttribute('aria-expanded', open);
 }
-$('settingsBtn').addEventListener('click', () => toggleSettings($('settingsPanel').hidden));
+const toggleMenu = (open) => {
+  $('tools').classList.toggle('open', open);
+  $('menuBtn').setAttribute('aria-expanded', open);
+};
+$('menuBtn').addEventListener('click', () => {
+  toggleSettings(false);
+  toggleMenu(!$('tools').classList.contains('open'));
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.topbar-inner')) toggleMenu(false); });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('settingsPanel').hidden) { toggleSettings(false); $('settingsBtn').focus(); }
+  if (e.key === 'Escape' && $('tools').classList.contains('open')) { toggleMenu(false); $('menuBtn').focus(); }
+});
+$('settingsBtn').addEventListener('click', () => {
+  toggleSettings($('settingsPanel').hidden);
+  toggleMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('settingsPanel').hidden) { toggleSettings(false); ($('menuBtn').offsetParent ? $('menuBtn') : $('settingsBtn')).focus(); }
 });
 document.addEventListener('click', (e) => {
   if (!$('settingsPanel').hidden && !e.target.closest('.topbar-inner')) toggleSettings(false);
