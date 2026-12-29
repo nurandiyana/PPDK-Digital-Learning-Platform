@@ -25,7 +25,10 @@ import { setupAccount } from '../../shared/account.js';
 // The same icon as the child's activity card: white drawing (art.js) on a coloured circle.
 function activityIcon(activity) {
   const box = el('span', { class: `activity-icon cat-${activity.category}`, 'aria-hidden': 'true' });
-  box.innerHTML = window.PPDKArt?.cat(activity.category) || '';
+  // The SVG comes from our own art.js. It is parsed separately, then only the icon is added.
+  const markup = window.PPDKArt?.cat(activity.category) || '';
+  const icon = new DOMParser().parseFromString(markup, 'text/html').body.firstElementChild;
+  if (icon) box.append(icon);
   return box;
 }
 
