@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PPDK Learn</title>
+  <!-- Tab icon: the same favicon as the child interface. -->
+  <link rel="icon" type="image/png" sizes="128x128" href="../interfaces/child/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="../interfaces/child/favicon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
@@ -60,6 +63,16 @@
     [data-category="daily-living"]  { --c: #e0483e; --c-soft: #ffe4e1; }
     [data-category="social"]        { --c: #13948a; --c-soft: #d9f3f0; }
 
+    /* Category icon from art.js: white drawing on a coloured circle, same colours as the child homepage. */
+    span.bubble.art { border-color: #fff; background: radial-gradient(circle at 30% 24%, var(--g1), var(--g2)); }
+    span.bubble.art svg { width: 66%; height: 66%; }
+    [data-category="literacy"]      { --g1: #6fb2ff; --g2: #2563d9; }
+    [data-category="numeracy"]      { --g1: #5fe0a5; --g2: #12a066; }
+    [data-category="cognitive"]     { --g1: #ad94ff; --g2: #6844e0; }
+    [data-category="communication"] { --g1: #ffd45e; --g2: #f29200; }
+    [data-category="daily-living"]  { --g1: #ff9a80; --g2: #ee4e30; }
+    [data-category="social"]        { --g1: #5ddbe6; --g2: #12939f; }
+
     .empty { text-align: center; font-family: var(--ppdk-heading-font); font-size: 1.6rem; padding: 48px 16px; }
     .debug { max-width: 960px; margin: 0 auto 32px; padding: 0 16px; font-size: 0.9rem; }
     .debug pre { background: #fff; border: 1px solid #cfd8dc; border-radius: 12px; padding: 12px; overflow: auto; }
@@ -69,13 +82,41 @@
       .home-btn { padding: 0 16px; }
       .bubble { width: 48px; height: 48px; font-size: 1.5rem; }
     }
+
+    /* Device layouts: the header's left and right edges line up with the content below. */
+    body .hero { padding: 14px 16px; border-radius: 0 0 24px 24px; }
+    body .hero .wave, body .hero .hero-spacer { display: none; }
+    body .hero-bar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px; max-width: 928px; }
+    body .home-btn { justify-self: start; }
+    body .hero-title { justify-content: center; }
+    body .hero-title h1, body .hero-sub { text-align: center; }
+    body .hero-sub { max-width: 928px; }
+    body main { margin-top: 16px; }
+
+    /* iPad */
+    @media (min-width: 601px) and (max-width: 1100px) {
+      body .hero { padding: 18px 24px; }
+      body .hero-bar, body .hero-sub { max-width: 912px; }
+      body main { padding-left: 24px; padding-right: 24px; }
+    }
+
+    /* Phone: compact bar, Home becomes a round arrow button. */
+    @media (max-width: 600px) {
+      body .hero { padding: 10px 16px; border-radius: 0 0 18px 18px; }
+      body .hero-bar { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+      body .home-btn { width: 48px; min-height: 48px; padding: 0; justify-content: center; font-size: 0; }
+      body .home-btn::before { content: "\2190"; font-size: 1.5rem; }
+      body .hero-title { gap: 10px; }
+      body .hero-title h1 { font-size: 1.3rem; }
+      body .hero-title .bubble { width: 42px; height: 42px; border-width: 3px; }
+    }
   </style>
   <link rel="stylesheet" href="../interfaces/child/activity-theme.css">
 </head>
 <body>
   <header class="hero" id="hero">
     <div class="hero-bar">
-      <a id="home" class="home-btn" href="../interfaces/child/index.html">&#8592; Home</a>
+      <a id="home" class="home-btn" aria-label="Home" href="../interfaces/child/index.html">&#8592; Home</a>
       <div class="hero-title">
         <span id="bubble" class="bubble" aria-hidden="true">&#11088;</span>
         <h1 id="title">Choose an activity</h1>
@@ -100,6 +141,8 @@
     <pre id="result" hidden></pre>
   </section>
 
+  <!-- The category icons, shared with the child homepage. -->
+  <script src="../interfaces/child/art.js"></script>
   <script src="core/activity-base.js"></script>
   <script src="core/rewards.js"></script>
   <script src="core/activity-runner.js"></script>
@@ -139,9 +182,16 @@
     var levelBox = document.getElementById('level');
     var singleActivity = false;
 
+    // Puts the category icon from art.js in a circle. The emoji is used if there is no drawing.
+    function setIcon(el, cat, emoji) {
+      var svg = cat && window.PPDKArt ? window.PPDKArt.cat(cat) : '';
+      el.classList.toggle('art', !!svg);
+      if (svg) el.innerHTML = svg; else el.textContent = emoji;
+    }
+
     function setHeader(text, icon, cat, sub) {
       title.textContent = text;
-      bubble.textContent = icon;
+      setIcon(bubble, cat, icon);
       if (cat) hero.setAttribute('data-category', cat); else hero.removeAttribute('data-category');
       subtitle.textContent = sub || '';
       subtitle.hidden = !sub;
@@ -215,7 +265,7 @@
       card.className = 'card';
       card.setAttribute('data-category', a.category);
       card.innerHTML = '<span class="bubble"></span><span class="name"></span><span class="desc"></span><span class="play">Play &#8594;</span>';
-      card.querySelector('.bubble').textContent = a.icon;
+      setIcon(card.querySelector('.bubble'), a.category, a.icon);
       card.querySelector('.name').textContent = a.title;
       card.querySelector('.desc').textContent = category ? a.description : info.name;
       card.addEventListener('click', function () { play(a); });
