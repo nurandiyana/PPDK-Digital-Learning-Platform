@@ -1,0 +1,24 @@
+Child interface usability check (automated browser test, Chromium)
+
+Home page, 1280 px wide (window.ppdkAudit()):
+  interactive targets      : 10
+  smallest target          : 55px
+  targets below 44 px      : none
+  activity card size       : 393x375px
+  header buttons (w x h)   : Sound on 176x64, Calm mode 194x64, Settings 165x64
+
+Same check in other states (targets below 44 px):
+  tablet 820 px            : none   (horizontal scroll: False)
+  phone 390 px             : none   (horizontal scroll: False)
+  calm mode                : none
+  high contrast + big text : none
+
+Question screen:
+  answer buttons (w x h)   : [[331, 96], [331, 96], [331, 96]]
+  Finish button            : [126, 64]
+
+Feedback time (maxFeedbackLatencyMs from the activity runner, 3 rounds): [3.2, 1.7, 2.7] ms
+
+Spoken question when a question opens (number of speech calls):
+  sound on                 : 1
+  sound off                : 0
