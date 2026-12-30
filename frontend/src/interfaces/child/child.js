@@ -156,15 +156,6 @@ function renderHome() {
   });
   paintIcons($('menu'));
 
-  $('friends').innerHTML = CATEGORIES.map((c) => {
-    const f = KIDS.FRIENDS[c.id];
-    if (!f) return '';
-    const got = progress.done[c.id] || 0;
-    return got
-      ? `<div class="friend"><span class="f-art" aria-hidden="true">${art.friend(c.id)}</span><span class="f-name">${tx(f)}</span>${starRow(got)}</div>`
-      : `<div class="friend locked" aria-label="${tx(f)}: ${t('locked')}"><span class="f-art" aria-hidden="true">${art.friend(c.id)}</span><span class="f-name">?</span><span class="f-note"><span class="ico" data-icon="lock"></span>${t('locked')}</span></div>`;
-  }).join('');
-  paintIcons($('friends'));
 }
 // Coming back from the activity page (also from the browser cache): show the newest stars.
 addEventListener('pageshow', () => renderHome());

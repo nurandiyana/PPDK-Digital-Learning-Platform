@@ -123,7 +123,7 @@
     }
     p.points = (p.points || 0) + info.points;
     save(p);
-    if (stars > 0 && FRIENDS[category] && !(opts && opts.silent)) popup(info);
+    if (stars > 0 && FRIENDS[category] && opts && opts.popup) popup(info); // the sticker pop-up is off unless asked for
     return info;
   }
 
