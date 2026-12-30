@@ -59,6 +59,8 @@
     o.start(t0);
     o.stop(t0 + dur + 0.02);
   }
+    // Set up audio when the page loads, so the first tap does not wait for it.
+    if (!quiet()) { try { audio(); } catch (e) { /* audio unavailable */ } }
   var SFX = {
     tap: function () { tone(660, 0, 0.07, 'triangle', 0.12); },
     good: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.085, 0.2, 'sine', 0.22); }); },
