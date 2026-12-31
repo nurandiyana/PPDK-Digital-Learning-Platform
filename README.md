@@ -36,16 +36,3 @@ docs/       Evidence (screenshots, test results), notes
 | Member 5 | Offline Functionality & Performance | Local storage, offline data saving, caching, data synchronisation and system performance optimisation. | Reliability / Performance |
 
 
-### Where parts overlap (talk to each other!)
-- **Sensory settings:** Member 4 builds the teacher controls, Member 2 makes the child interface obey them.
-- **Performance (<100 ms feedback):** Member 5 measures and optimises, Member 2's interface is what is measured.
-- **Reward points:** Member 3 calculates them, Member 4 shows them in reports, Member 5 syncs them when offline.
-- **Activities:** Member 3 should build 2-3 working categories first, in a structure that makes adding the rest easy.
-
-## Team rules
-1. Never work directly on `main`. Create your own branch, e.g. `security-yourname`.
-2. Only edit the files for your own part. If you need a change in someone else's part, ask them.
-3. Commit often with clear messages (e.g. `Add login route`). Push your branch, then open a Pull Request. The leader merges.
-4. Pull the latest `main` before you start work each day.
-5. Never commit `node_modules/` or passwords.
-6. Every member must collect evidence for their quality attribute (screenshots, test results, timings) and save it in `docs/`.
