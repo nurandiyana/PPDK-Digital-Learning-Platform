@@ -141,9 +141,11 @@ if (require.main === module) {
     console.log(`  Admin Interface:   http://localhost:${port}/src/interfaces/admin/`);
     console.log(`  Child Interface:   http://localhost:${port}/src/interfaces/child/`);
     // Show the sample accounts' passwords, to log in with on the login page.
-    console.log('Sample accounts for this run (passwords change every start):');
+    console.log(process.env.DEMO_ADMIN_PASSWORD
+        ? 'Sample accounts:'
+        : 'Sample accounts for this run (passwords change every start):');
     for (const [username, password] of Object.entries(passwords)) console.log(`  ${username}: ${password}`);
-  });
+});
 }
 
 // Make the function available to tests.
