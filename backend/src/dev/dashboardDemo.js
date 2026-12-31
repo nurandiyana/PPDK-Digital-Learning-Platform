@@ -40,10 +40,16 @@ const FRONTEND_DIR = path.join(__dirname, '..', '..', '..', 'frontend');
 function createDemoApp(seed = createDashboardSeed()) {
   // A random password for each sample account (shown once in the terminal, never saved in the code).
   const passwords = {};
-  // Give each sample user a hashed random password.
+  // Fixed demo passwords from .env.local if set (loaded on `npm start` only); else random per run.
+  const fixedPasswords = {
+    admin: process.env.DEMO_ADMIN_PASSWORD,
+    siti: process.env.DEMO_SITI_PASSWORD,
+    ahmad: process.env.DEMO_AHMAD_PASSWORD,
+    aina: process.env.DEMO_AINA_PASSWORD,
+  };
+  // Give each sample user a hashed password.
   const users = seed.users.map((u) => {
-    // 12 random characters.
-    passwords[u.username] = crypto.randomBytes(9).toString('base64url');
+    passwords[u.username] = fixedPasswords[u.username] || crypto.randomBytes(9).toString('base64url');
     // Store only the hash, like a real account.
     return { ...u, passwordHash: hashPassword(passwords[u.username]) };
   });
@@ -121,6 +127,7 @@ function createDemoApp(seed = createDashboardSeed()) {
 
 // Only start the server when this file is run directly (not when a test loads it).
 if (require.main === module) {
+  try { process.loadEnvFile(path.join(__dirname, '..', '..', '..', '.env.local')); } catch { /* optional: random passwords then */ }
   // The port to use: from the PORT environment variable, or 3000.
   const port = Number(process.env.PORT) || 3000;
   // Build the app with fresh sample data.
